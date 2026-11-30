@@ -113,9 +113,9 @@ Brand assets belong to Project Real. Remotion is free for individuals and small 
 
 ## Gemini 4 Neon explainer (separate 30 s video)
 
-`out/Gemini_4_Neon_30s.mp4` is a silent 30 s, 1080×1920, 60 fps motion-graphics explainer about Google's Gemini 4 Neon, rendered from `src/neon/GeminiNeon.tsx` (composition `GeminiNeon30s`).
+`out/Gemini_4_Neon_30s.mp4` is a silent 30 s, 1080×1920, 60 fps kinetic-typography explainer about Google's Gemini 4 Neon, rendered from `src/neon/GeminiNeon.tsx` (composition `GeminiNeon30s`).
 
-The seven scenes are intro, speed, leaderboard, benchmarks, specs, price and availability. Every number was checked on 2026-11-30 against Google's Cloud docs, Artificial Analysis, 9to5Google and DataCamp, and the sources are listed at the top of the file. It's an unofficial fan explainer with no Google logos.
+The type is the whole video. The script is a list of beats of a few giant words each, and each word slams, slides, rises or counts in before a hard cut to the next. The beats are grouped into seven sections: intro, speed, leaderboard, benchmarks, specs, price and availability. To edit the video, edit the `SECTIONS` script at the top of the file. Beat lengths are in frames, and they must add up to 1800. Every number was checked on 2026-11-30 against Google's Cloud docs, Artificial Analysis, 9to5Google and DataCamp, and the sources are listed at the top of the file. It's an unofficial fan explainer with no Google logos.
 
 ```bash
 npm run render -- --neon                                                     # → out/Gemini_4_Neon_30s.mp4
