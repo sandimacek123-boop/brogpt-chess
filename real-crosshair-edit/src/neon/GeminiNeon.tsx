@@ -35,12 +35,12 @@ const k = (f: number, a: number, b: number, from = 0, to = 1, easing = Easing.ou
   interpolate(f, [a, b], [from, to], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing});
 const glow = (c: string, s = 1) => `0 0 ${5 * s}px ${c}, 0 0 ${16 * s}px ${c}, 0 0 ${42 * s}px ${c}`;
 
-// neon-tube power-on: a few stutters, then a gentle hum
-const FLICK = [1, 0, 0, 1, 0, 1, 1, 0, 0.3, 1, 1, 1, 0, 1, 1, 1];
+// neon-tube power-on: two soft stutters (≤ 3 dips/s, never fully dark — photosensitivity-safe), then a gentle hum
+const FLICK = [0.45, 1, 1, 0.5, 1, 1, 1, 1];
 const flicker = (f: number, start: number) => {
   const a = f - start;
   if (a < 0) return 0;
-  const i = Math.floor(a / 3);
+  const i = Math.floor(a / 6);
   return i < FLICK.length ? FLICK[i] : 0.94 + 0.06 * Math.sin(f * 0.7);
 };
 
@@ -275,7 +275,7 @@ const LineView: React.FC<{l: Line; lf: number; f: number}> = ({l, lf, f}) => {
   let opacity = hidden ? 0 : 1;
   if (a === 'slam') {
     transform = `scale(${2.4 - 1.4 * p})`;
-    opacity *= Math.min(1, p * 2);
+    opacity *= Math.min(1, 0.4 + p * 2); // visible from its first frame: words cut into each other, no black strobe frame
   } else if (a === 'zoom') transform = `scale(${0.25 + 0.75 * p}) rotate(${(1 - p) * -12}deg)`;
   else if (a === 'left') transform = `translateX(${-(1 - p) * 1200}px) skewX(${(1 - p) * 25}deg)`;
   else if (a === 'right') transform = `translateX(${(1 - p) * 1200}px) skewX(${-(1 - p) * 25}deg)`;
