@@ -1,0 +1,319 @@
+{
+ "fps": 30,
+ "duration": 46.1645,
+ "frames": 1385,
+ "lines": [
+  {
+   "vo": "In this town... your name decides everything.",
+   "wav": "out/vo/line00.wav",
+   "start": 0.4,
+   "voDur": 2.2872,
+   "dur": 2.7872,
+   "shots": [
+    {
+     "n": "streetWide",
+     "w": 1.3,
+     "start": 0.4,
+     "dur": 1.5754
+    },
+    {
+     "n": "streetFace",
+     "w": 1,
+     "start": 1.9754,
+     "dur": 1.2118
+    }
+   ]
+  },
+  {
+   "vo": "Rule number one. Whatever your name is... you become its history prime.",
+   "wav": "out/vo/line01.wav",
+   "start": 3.1872,
+   "voDur": 3.1231,
+   "dur": 3.5231,
+   "shots": [
+    {
+     "n": "boardRule1",
+     "w": 1,
+     "start": 3.1872,
+     "dur": 3.5231
+    }
+   ]
+  },
+  {
+   "vo": "Alexander?",
+   "wav": "out/vo/line02.wav",
+   "start": 6.7102,
+   "voDur": 0.7663,
+   "dur": 1.1163,
+   "shots": [
+    {
+     "n": "teacherCall",
+     "w": 1,
+     "talk": true,
+     "start": 6.7102,
+     "dur": 1.1163
+    }
+   ]
+  },
+  {
+   "vo": "Alexander conquered half the classroom before lunch.",
+   "wav": "out/vo/line03.wav",
+   "start": 7.8265,
+   "voDur": 2.7748,
+   "dur": 3.1748,
+   "shots": [
+    {
+     "n": "alexander",
+     "w": 1.4,
+     "card": [
+      "ALEXANDER",
+      "ALEXANDER THE GREAT"
+     ],
+     "start": 7.8265,
+     "dur": 2.0203
+    },
+    {
+     "n": "classScared",
+     "w": 0.8,
+     "start": 9.8468,
+     "dur": 1.1545
+    }
+   ]
+  },
+  {
+   "vo": "Albert finished the test in four seconds. Then he rewrote physics.",
+   "wav": "out/vo/line04.wav",
+   "start": 11.0013,
+   "voDur": 3.6339,
+   "dur": 4.0339,
+   "shots": [
+    {
+     "n": "albert",
+     "w": 1.2,
+     "card": [
+      "ALBERT",
+      "ALBERT EINSTEIN"
+     ],
+     "start": 11.0013,
+     "dur": 2.2003
+    },
+    {
+     "n": "albertBoard",
+     "w": 1,
+     "start": 13.2016,
+     "dur": 1.8336
+    }
+   ]
+  },
+  {
+   "vo": "Napoleon refuses to sit down. He says the chair makes him look short.",
+   "wav": "out/vo/line05.wav",
+   "start": 15.0352,
+   "voDur": 3.7616,
+   "dur": 4.1616,
+   "shots": [
+    {
+     "n": "napoleon",
+     "w": 1,
+     "card": [
+      "NAPOLEON",
+      "NAPOLEON BONAPARTE"
+     ],
+     "start": 15.0352,
+     "dur": 4.1616
+    }
+   ]
+  },
+  {
+   "vo": "Cleopatra runs the cafeteria like an empire.",
+   "wav": "out/vo/line06.wav",
+   "start": 19.1968,
+   "voDur": 2.7516,
+   "dur": 3.1516,
+   "shots": [
+    {
+     "n": "cleopatra",
+     "w": 1,
+     "card": [
+      "CLEOPATRA",
+      "QUEEN CLEOPATRA"
+     ],
+     "start": 19.1968,
+     "dur": 3.1516
+    }
+   ]
+  },
+  {
+   "vo": "Isaac sat under one tree. One apple later, we all have gravity homework.",
+   "wav": "out/vo/line07.wav",
+   "start": 22.3484,
+   "voDur": 4.2725,
+   "dur": 4.6725,
+   "shots": [
+    {
+     "n": "isaac",
+     "w": 1.5,
+     "card": [
+      "ISAAC",
+      "ISAAC NEWTON"
+     ],
+     "sfx": [
+      [
+       "bonk",
+       0.5
+      ]
+     ],
+     "start": 22.3484,
+     "dur": 3.0473
+    },
+    {
+     "n": "gravityBoard",
+     "w": 0.8,
+     "start": 25.3957,
+     "dur": 1.6252
+    }
+   ]
+  },
+  {
+   "vo": "Leonardo painted the class photo. Nobody can tell if she's smiling.",
+   "wav": "out/vo/line08.wav",
+   "start": 27.0209,
+   "voDur": 3.6571,
+   "dur": 4.0571,
+   "shots": [
+    {
+     "n": "leonardo",
+     "w": 1,
+     "card": [
+      "LEONARDO",
+      "LEONARDO DA VINCI"
+     ],
+     "start": 27.0209,
+     "dur": 4.0571
+    }
+   ]
+  },
+  {
+   "vo": "And Julius? Julius never sits in front of Brutus.",
+   "wav": "out/vo/line09.wav",
+   "start": 31.078,
+   "voDur": 3.0883,
+   "dur": 3.5883,
+   "shots": [
+    {
+     "n": "julius",
+     "w": 1,
+     "card": [
+      "JULIUS",
+      "JULIUS CAESAR"
+     ],
+     "start": 31.078,
+     "dur": 2.1107
+    },
+    {
+     "n": "brutus",
+     "w": 0.7,
+     "start": 33.1888,
+     "dur": 1.4775
+    }
+   ]
+  },
+  {
+   "vo": "Then... a new kid moved to town.",
+   "wav": "out/vo/line10.wav",
+   "start": 34.6663,
+   "voDur": 1.8808,
+   "dur": 2.4808,
+   "shots": [
+    {
+     "n": "busStopWide",
+     "w": 1,
+     "start": 34.6663,
+     "dur": 1.3782
+    },
+    {
+     "n": "busStopClose",
+     "w": 0.8,
+     "start": 36.0445,
+     "dur": 1.1026
+    }
+   ]
+  },
+  {
+   "vo": "His name was Kevin.",
+   "wav": "out/vo/line11.wav",
+   "start": 37.1471,
+   "voDur": 1.1146,
+   "dur": 1.8146,
+   "shots": [
+    {
+     "n": "kevinIntro",
+     "w": 1,
+     "card": [
+      "KEVIN",
+      "???"
+     ],
+     "start": 37.1471,
+     "dur": 1.8146
+    }
+   ]
+  },
+  {
+   "vo": "There is no Kevin the Great.",
+   "wav": "out/vo/line12.wav",
+   "start": 38.9617,
+   "voDur": 1.2655,
+   "dur": 1.8655,
+   "shots": [
+    {
+     "n": "classStare",
+     "w": 0.9,
+     "start": 38.9617,
+     "dur": 0.8837
+    },
+    {
+     "n": "kevinSad",
+     "w": 1,
+     "start": 39.8453,
+     "dur": 0.9818
+    }
+   ]
+  },
+  {
+   "vo": "So Kevin made a decision.",
+   "wav": "out/vo/line13.wav",
+   "start": 40.8271,
+   "voDur": 1.5906,
+   "dur": 1.9906,
+   "shots": [
+    {
+     "n": "kevinDetermined",
+     "w": 1,
+     "start": 40.8271,
+     "dur": 1.9906
+    }
+   ]
+  },
+  {
+   "vo": "He would become the first one.",
+   "wav": "out/vo/line14.wav",
+   "start": 42.8177,
+   "voDur": 1.3468,
+   "dur": 3.3468,
+   "shots": [
+    {
+     "n": "kevinStreet",
+     "w": 1,
+     "start": 42.8177,
+     "dur": 1.4551
+    },
+    {
+     "n": "boardRule2",
+     "w": 1.3,
+     "start": 44.2728,
+     "dur": 1.8916
+    }
+   ]
+  }
+ ]
+}
