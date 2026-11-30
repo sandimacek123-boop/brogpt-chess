@@ -609,8 +609,9 @@ const CAPS: Cap[] = [
   {head: 'Agents.', kicker: 'Neon plans · Hydrogen executes', stat: '#1', label: 'AutomationBench · 56.3%', G: AgentsGfx},
 ];
 const CAP_TITLE = 40;
-const CAP_LEN = 97;
+const CAP_LEN = 93;
 const PUSH = 12; // vignettes overlap by this much so each one pushes the last off screen
+const CAPS_DUR = 690;
 
 const Vignette: React.FC<{cap: Cap; dur: number; last: boolean}> = ({cap, dur, last}) => {
   const v = useCurrentFrame();
@@ -652,7 +653,7 @@ const Capabilities: React.FC = () => {
       </At>
       {CAPS.map((cap, i) => {
         const last = i === CAPS.length - 1;
-        const dur = last ? 720 - CAP_TITLE - CAP_LEN * i : CAP_LEN;
+        const dur = last ? CAPS_DUR - CAP_TITLE - CAP_LEN * i : CAP_LEN;
         return (
           <Sequence key={cap.head} from={CAP_TITLE + CAP_LEN * i} durationInFrames={dur + (last ? 0 : PUSH)}>
             <Vignette cap={cap} dur={dur} last={last} />
@@ -663,31 +664,68 @@ const Capabilities: React.FC = () => {
   );
 };
 
-// ---------------------------------------------------------------- 04 leaderboard (300)
-// benchlm.ai overall score, top 7, last verified 2026-11-27
-const BOARD = [
-  {name: 'Claude Fable 5.2', org: 'Anthropic', s: 93.2},
-  {name: 'GPT-6.2 Astra', org: 'OpenAI', s: 91.7},
-  {name: 'Gemini 4 Neon', org: 'Google', s: 91.2, hero: true},
-  {name: 'Gemini 4 Carbon', org: 'Google', s: 88.6},
-  {name: 'GPT-6 Astra', org: 'OpenAI', s: 83.7},
-  {name: 'GPT-6.2 Sol', org: 'OpenAI', s: 82.7},
-  {name: 'Claude Opus 5.5', org: 'Anthropic', s: 82.6},
+// ---------------------------------------------------------------- 04 leaderboard (360)
+// benchlm.ai "Overall rankings", top 15 verbatim (last verified 2026-11-27); "Not listed" cells shown as —
+const BOARD: Array<[string, string, string, number, string, number]> = [
+  ['Claude Fable 5.2', 'Anthropic', '1M', 93.2, '$40.00', 36],
+  ['GPT-6.2 Astra', 'OpenAI', '1.05M', 91.7, '$40.00', 27],
+  ['Gemini 4 Neon', 'Google', '1M', 91.2, '$15.00', 30],
+  ['Gemini 4 Carbon', 'Google', '1M', 88.6, '$10.00', 40],
+  ['GPT-6 Astra', 'OpenAI', '1.05M', 83.7, '$50.00', 66],
+  ['GPT-6.2 Sol', 'OpenAI', '1.05M', 82.7, '$10.00', 18],
+  ['Claude Opus 5.5', 'Anthropic', '1M', 82.6, '$20.00', 61],
+  ['GPT-6.1 Sol', 'OpenAI', '1.05M', 81.1, '$10.00', 52],
+  ['GPT-6.1 Terra', 'OpenAI', '1.05M', 80.8, '$5.00', 31],
+  ['Gemini 4 Argon', 'Google', '1M', 79, '$10.00', 57],
+  ['Gemini 4 Hydrogen', 'Google', '1M', 78.7, '$7.50', 34],
+  ['Claude Fable 5.1', 'Anthropic', '1M', 78.7, '$50.00', 48],
+  ['Claude Sonnet 5.5', 'Anthropic', '1M', 77.7, '$10.00', 52],
+  ['Muse Wonder Full', 'Meta', '1M', 77.3, '—', 9],
+  ['Claude Opus 5', 'Anthropic', '—', 75.1, '$25.00', 65],
 ];
-const STATS = [
-  {kick: 'Artificial Analysis Coding Agent Index', big: '#1', sub: 'score 59', small: 'ahead of Claude Fable 5.2 and Claude Opus 5.5 (58)'},
-  {kick: 'Cost per coding task', big: '$6.86', sub: 'vs $15.47', small: 'Claude Code + Claude Fable 5.2 · Artificial Analysis'},
-  {kick: 'Agent Arena', big: '1,336', num: 1336, sub: '#2 globally', small: '4,200+ real agent sessions'},
+const NEON_ROW = 2;
+const COLS: Array<[string, number, 'left' | 'right']> = [
+  ['#', 56, 'left'],
+  ['Model', 330, 'left'],
+  ['Provider', 150, 'left'],
+  ['Type', 132, 'left'],
+  ['Context', 92, 'left'],
+  ['Score', 92, 'right'],
+  ['Output / 1M', 108, 'right'],
+];
+const ROW_Y = 540;
+const ROW_H = 72;
+const TABLE_X = 60;
+// Gemini 4 Neon's own benchmark entries on its BenchLM model page
+const NEON_BENCH: Array<[string, string, number, string]> = [
+  ['Math', 'FrontierMath v2 · Tier 4', 97.561, '%'],
+  ['Math', 'FrontierMath v2 · Tiers 1–3', 91.228, '%'],
+  ['Coding', 'VulcanBench Frontier v4', 87.9, '%'],
+  ['Agentic', 'Gert Labs', 83.66, '%'],
+  ['Multimodal', 'ParseBench-2', 81.69, '%'],
+  ['Agentic', 'CWE-bench', 70.7, '%'],
+  ['Coding', 'CursorBench 4.1', 65.4, '%'],
+  ['Coding', 'FrontierSWE v2', 62.4, '%'],
 ];
 
 const Leaderboard: React.FC = () => {
   const f = useCurrentFrame();
-  const m = tr(f, [[38, 0], [52, 1]], EMPH); // title crash → shrink to the top
+  const m = tr(f, [[36, 0], [50, 1]], EMPH); // title crash → shrink to the top
   const shake = f > 14 && f < 40 ? 16 * Math.exp(-(f - 14) / 6) : 0;
-  const tableOut = k(f, 178, 192, 0, 1, IN);
+  const tIn = k(f, 40, 60);
+  const tOut = k(f, 240, 254, 0, 1, IN);
+  const scanRow = tr(f, [[112, 0], [124, 1], [136, 2]]);
+  const focus = k(f, 136, 148);
+  const lift = 1 + 0.08 * k(f, 136, 150) * (1 - k(f, 216, 232)); // Neon's row pops forward
+  const neonY = ROW_Y + NEON_ROW * ROW_H;
+  const chips: Array<[string, number, number]> = [
+    ['#3 of 216 ranked models', neonY + ROW_H + 30, 150],
+    ['30 source families · 1M context', neonY + ROW_H + 115, 160],
+    ['$15 / 1M output · less than half of #1 and #2 ($40)', neonY + ROW_H + 200, 170],
+  ];
   return (
     <AbsoluteFill style={{transform: `translate(${(random(`lx${f}`) - 0.5) * shake}px, ${(random(`ly${f}`) - 0.5) * shake}px)`}}>
-      <div style={{position: 'absolute', inset: 0, transform: `translateY(${-440 * m}px) scale(${1 - 0.6 * m})`, transformOrigin: '50% 30%', opacity: 1 - k(f, 180, 192)}}>
+      <div style={{position: 'absolute', inset: 0, transform: `translateY(${-470 * m}px) scale(${1 - 0.62 * m})`, transformOrigin: '50% 30%', opacity: 1 - tOut}}>
         <At y={720}>
           <Words text="Leader" f={f} at={2} from="drop" size={230} />
         </At>
@@ -695,52 +733,82 @@ const Leaderboard: React.FC = () => {
           <Words text="board." g f={f} at={10} from="up" size={230} />
         </At>
       </div>
-      <div style={{position: 'absolute', inset: 0, opacity: 1 - tableOut, transform: `translateX(${-tableOut * 300}px)`}}>
-        <Kick f={f} at={50} y={430} text="BenchLM.ai · overall score · Nov 27, 2026" size={34} />
-        {BOARD.map((r, i) => {
-          const at = 56 + i * 9;
-          const p = k(f, at, at + 20);
-          const g = k(f, at + 8, at + 56, 0, 1, EXPO);
-          const y = 520 + i * 150;
-          const pulse = r.hero ? 1 + 0.04 * Math.sin(Math.max(0, f - 130) / 5) * k(f, 130, 140) : 1;
+      {/* the full table */}
+      <div style={{position: 'absolute', inset: 0, opacity: tIn * (1 - tOut), transform: `translateY(${(1 - tIn) * 300}px) scale(${1 - 0.1 * tOut})`, transformOrigin: `${CX}px ${neonY + ROW_H / 2}px`, filter: blur(tOut * 14)}}>
+        <Kick f={f} at={44} y={398} text="BenchLM.ai · Overall rankings · verified Nov 27, 2026" size={30} />
+        <div style={{position: 'absolute', left: TABLE_X - 20, top: ROW_Y - 78, width: 1000, height: 15 * ROW_H + 100, borderRadius: 28, background: 'rgba(30,31,32,0.72)', border: '2px solid rgba(255,255,255,0.07)'}} />
+        <div style={{position: 'absolute', left: TABLE_X, top: ROW_Y - 54, display: 'flex', fontFamily: SANS, fontSize: 21, color: C.grey}}>
+          {COLS.map(([h, w, al]) => (
+            <div key={h} style={{width: w, textAlign: al}}>
+              {h}
+            </div>
+          ))}
+        </div>
+        {/* scanning highlight that walks down to Neon */}
+        {f >= 110 && (
+          <div style={{position: 'absolute', left: TABLE_X - 12, top: ROW_Y + scanRow * ROW_H, width: 984, height: ROW_H, transform: `scale(${lift})`, borderRadius: 16, background: 'rgba(155,114,203,0.18)', border: `3px solid ${C.purple}`, boxShadow: `0 0 ${30 + 20 * focus * (1 + Math.sin(f / 5))}px rgba(155,114,203,0.6)`, opacity: k(f, 110, 116)}} />
+        )}
+        {BOARD.map(([name, org, ctx, score, price, ev], i) => {
+          const at = 52 + i * 4;
+          const p = k(f, at, at + 18);
+          const hero = i === NEON_ROW;
+          const cells: React.ReactNode[] = [
+            <span style={{fontSize: 28, ...(hero ? gradText(f) : {color: i < 3 ? C.text : C.greyDark})}}>{i + 1}</span>,
+            <div>
+              <div style={{fontSize: 28, color: hero ? C.white : C.text, whiteSpace: 'nowrap'}}>{name}</div>
+              <div style={{fontSize: 16, color: C.greyDark}}>{ev} source families</div>
+            </div>,
+            <span style={{fontSize: 24, color: C.grey}}>{org}</span>,
+            <span style={{fontSize: 21, color: C.greyDark}}>Proprietary</span>,
+            <span style={{fontSize: 24, color: C.grey}}>{ctx}</span>,
+            <span style={{fontSize: 32, fontWeight: 500, ...(hero ? gradText(f) : {color: C.white})}}>{count(f, at, score, 1, false, 30)}</span>,
+            <span style={{fontSize: 24, color: hero ? C.blueLight : C.grey}}>{price}</span>,
+          ];
           return (
-            <div key={r.name} style={{position: 'absolute', left: 70, width: 940, top: y, height: 130, borderRadius: 26, background: r.hero ? 'rgba(155,114,203,0.18)' : 'transparent', border: r.hero ? `3px solid ${C.purple}` : '3px solid transparent', boxShadow: r.hero ? `0 0 50px rgba(155,114,203,${0.35 * k(f, 120, 140)})` : 'none', opacity: p, transform: `translateX(${(1 - p) * 900}px) scale(${pulse})`, fontFamily: SANS}}>
-              <div style={{position: 'absolute', left: 28, top: 18, fontSize: 80, fontWeight: 500, lineHeight: 1, ...(r.hero ? gradText(f) : {color: C.greyDark})}}>{i + 1}</div>
-              <div style={{position: 'absolute', left: 130, top: 14, fontSize: 42, color: r.hero ? C.white : C.text}}>{r.name}</div>
-              <div style={{position: 'absolute', left: 130 + (width100(r.name) * 0.42 + 20), top: 26, fontSize: 26, color: C.grey}}>{r.org}</div>
-              <div style={{position: 'absolute', left: 130, top: 82, width: 640, height: 18, borderRadius: 9, background: 'rgba(255,255,255,0.06)'}} />
-              <div style={{position: 'absolute', left: 130, top: 82, width: 640 * (r.s / 100) * g, height: 18, borderRadius: 9, background: r.hero ? GRAD3 : C.greyDark, overflow: 'hidden'}}>
-                {r.hero && <div style={{position: 'absolute', top: 0, bottom: 0, width: 160, left: k(f, 130, 170, -200, 800), background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.8), transparent)'}} />}
-              </div>
-              <div style={{position: 'absolute', right: 30, top: 28, fontSize: 64, fontWeight: 500, ...(r.hero ? gradText(f) : {color: C.text})}}>{(r.s * g).toFixed(1)}</div>
+            <div key={name} style={{position: 'absolute', left: TABLE_X, top: ROW_Y + i * ROW_H, height: ROW_H, display: 'flex', alignItems: 'center', fontFamily: SANS, borderBottom: '1px solid rgba(255,255,255,0.06)', opacity: p * (hero ? 1 : 1 - 0.55 * focus * (f < 236 ? 1 : 0)), transform: `translateX(${(1 - p) * 260}px) scale(${hero ? lift : 1})`, transformOrigin: '480px 50%', filter: blur((1 - p) * 10)}}>
+              {cells.map((c, j) => (
+                <div key={j} style={{width: COLS[j][1], textAlign: COLS[j][2]}}>
+                  {c}
+                </div>
+              ))}
             </div>
           );
         })}
-        {f >= 136 && (
-          <At y={1590}>
-            <div style={{transform: `scale(${sp(f, 136, 9)})`, fontFamily: SANS, fontSize: 34, fontWeight: 500, color: C.white, background: GRAD3, padding: '12px 30px', borderRadius: 999, boxShadow: `0 0 30px ${C.purple}`}}>Gemini 4 Neon · #3 of 216 ranked models</div>
-          </At>
-        )}
+        <Kick f={f} at={100} y={ROW_Y + 15 * ROW_H + 40} text="216 ranked · 1,037 models tracked" size={26} />
       </div>
-      {STATS.map((s, j) => {
-        const at = 186 + j * 38;
-        const last = j === STATS.length - 1;
-        const p = k(f, at, at + 16);
-        const q = last ? 0 : k(f, at + 32, at + 42, 0, 1, IN);
+      {/* detail chips while zoomed in on Neon's row */}
+      {chips.map(([t, y, at]) => {
+        const p = sp(f, at, 12);
+        const q = k(f, 214, 224, 0, 1, IN);
         if (f < at) return null;
         return (
-          <div key={s.kick} style={{position: 'absolute', inset: 0, opacity: p * (1 - q), transform: `translateY(${(1 - p) * 400 - q * 400}px)`, filter: blur((1 - p) * 14 + q * 14)}}>
-            <Kick f={f} at={at} y={560} text={s.kick} size={38} />
-            <At y={640}>
-              <div style={{fontFamily: SANS, fontWeight: 500, fontSize: 300, lineHeight: 1, letterSpacing: '-0.04em', ...gradText(f), filter: GLOW}}>{s.num ? count(f, at, s.num, 0, true, 30) : s.big}</div>
-            </At>
-            <At y={980}>
-              <div style={{fontFamily: SANS, fontSize: 80, color: C.white}}>{s.sub}</div>
-            </At>
-            <Kick f={f} at={at + 6} y={1100} text={s.small} size={32} />
-          </div>
+          <At key={t} y={y}>
+            <div style={{fontFamily: SANS, fontSize: 32, color: C.white, background: 'rgba(19,19,20,0.92)', border: `2px solid ${C.purple}`, padding: '12px 28px', borderRadius: 999, boxShadow: `0 0 30px rgba(155,114,203,0.5)`, transform: `scale(${p})`, opacity: 1 - q}}>{t}</div>
+          </At>
         );
       })}
+      {/* Neon's own BenchLM benchmark wall */}
+      {f >= 244 && (
+        <AbsoluteFill style={{transform: `scale(${1 + 0.05 * k(f, 250, 360, 0, 1, Easing.linear)})`}}>
+          <Kick f={f} at={246} y={330} text="Gemini 4 Neon on BenchLM.ai" color={C.text} size={42} />
+          {NEON_BENCH.map(([cat, name, v, unit], i) => {
+            const at = 252 + i * 5;
+            const p = sp(f, at, 13);
+            return (
+              <div key={name} style={{position: 'absolute', left: 70 + (i % 2) * 490, top: 420 + Math.floor(i / 2) * 290, width: 450, height: 260, perspective: 1200}}>
+                <div style={{width: '100%', height: '100%', borderRadius: 28, background: C.card, border: `2px solid ${i < 2 ? C.purple : 'rgba(255,255,255,0.08)'}`, boxShadow: i < 2 ? `0 0 40px rgba(155,114,203,0.35)` : '0 20px 50px rgba(0,0,0,0.4)', padding: '30px 34px', boxSizing: 'border-box', fontFamily: SANS, transform: `rotateX(${(1 - Math.min(1, p)) * 90}deg) scale(${0.85 + 0.15 * Math.min(1, p)})`, opacity: Math.min(1, p * 1.5)}}>
+                  <div style={{fontSize: 24, color: C.blueLight}}>{cat}</div>
+                  <div style={{fontSize: 30, color: C.white, marginTop: 6, whiteSpace: 'nowrap'}}>{name}</div>
+                  <div style={{fontSize: 100, fontWeight: 500, lineHeight: 1.15, letterSpacing: '-0.03em', ...gradText(f)}}>
+                    {count(f, at, v, 1, false, 30)}
+                    {unit}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </AbsoluteFill>
+      )}
     </AbsoluteFill>
   );
 };
@@ -750,11 +818,11 @@ const LEVELS = ['Low', 'Medium', 'High', 'Extra high'];
 const INPUTS = ['Text', 'Images', 'Audio', 'Video', 'PDFs'];
 const Specs: React.FC = () => {
   const f = useCurrentFrame();
-  const aOut = k(f, 52, 62, 0, 1, IN);
-  const bIn = k(f, 58, 72);
-  const bOut = k(f, 114, 124, 0, 1, IN);
-  const cIn = k(f, 120, 140);
-  const reel = [0, 1, 2].reduce((s, j) => s + Math.min(1, sp(f, 76 + j * 11, 13)), 0);
+  const aOut = k(f, 44, 54, 0, 1, IN);
+  const bIn = k(f, 50, 62);
+  const bOut = k(f, 96, 106, 0, 1, IN);
+  const cIn = k(f, 102, 118);
+  const reel = [0, 1, 2].reduce((s, j) => s + Math.min(1, sp(f, 62 + j * 10, 13)), 0);
   return (
     <AbsoluteFill>
       {/* A: 1M context, a stream of tokens */}
@@ -772,9 +840,9 @@ const Specs: React.FC = () => {
         </At>
       </div>
       {/* B: thinking-level slot reel */}
-      {f >= 56 && (
+      {f >= 48 && (
         <div style={{position: 'absolute', inset: 0, opacity: bIn * (1 - bOut), transform: `translateY(${(1 - bIn) * 200}px) scale(${1 - bOut * 0.2})`}}>
-          <Kick f={f} at={58} y={560} text="Thinking levels" color={C.text} size={42} />
+          <Kick f={f} at={50} y={560} text="Thinking levels" color={C.text} size={42} />
           <div style={{position: 'absolute', left: 0, right: 0, top: 640, height: 600, overflow: 'hidden', WebkitMaskImage: 'linear-gradient(transparent, black 30%, black 70%, transparent)', maskImage: 'linear-gradient(transparent, black 30%, black 70%, transparent)'}}>
             {LEVELS.map((l, i) => (
               <div key={l} style={{position: 'absolute', left: 0, right: 0, top: 200 + (i - reel) * 200, height: 200, display: 'flex', justifyContent: 'center', alignItems: 'center', fontFamily: SANS, fontWeight: 500, fontSize: 170, letterSpacing: '-0.03em', ...(i === 3 ? gradText(f) : {color: C.white}), opacity: 1 - Math.min(1, Math.abs(i - reel)) * 0.7}}>
@@ -782,18 +850,18 @@ const Specs: React.FC = () => {
               </div>
             ))}
           </div>
-          <Kick f={f} at={66} y={1290} text="low → medium → high → extra high" size={34} />
+          <Kick f={f} at={56} y={1290} text="low → medium → high → extra high" size={34} />
         </div>
       )}
       {/* C: inputs orbiting Neon */}
-      {f >= 118 && (
+      {f >= 100 && (
         <div style={{position: 'absolute', inset: 0, opacity: cIn}}>
-          <Kick f={f} at={120} y={560} text="Understands" color={C.text} size={42} />
-          <div style={{position: 'absolute', left: CX - 130, top: 830, width: 260, height: 260, borderRadius: 130, background: GRAD3, boxShadow: `0 0 70px ${C.purple}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: SANS, fontSize: 64, fontWeight: 500, color: C.white, transform: `scale(${sp(f, 120, 11)})`}}>
+          <Kick f={f} at={102} y={560} text="Understands" color={C.text} size={42} />
+          <div style={{position: 'absolute', left: CX - 130, top: 830, width: 260, height: 260, borderRadius: 130, background: GRAD3, boxShadow: `0 0 70px ${C.purple}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: SANS, fontSize: 64, fontWeight: 500, color: C.white, transform: `scale(${sp(f, 102, 11)})`}}>
             Neon
           </div>
           {INPUTS.map((t, i) => {
-            const th = (f - 120) * 0.045 + (i * 2 * Math.PI) / INPUTS.length;
+            const th = (f - 102) * 0.045 + (i * 2 * Math.PI) / INPUTS.length;
             const depth = (Math.sin(th) + 1) / 2;
             return (
               <div key={t} style={{position: 'absolute', left: CX + Math.cos(th) * 380 * cIn, top: 960 + Math.sin(th) * 260 * cIn, transform: `translate(-50%, -50%) scale(${0.7 + 0.5 * depth})`, zIndex: Math.round(depth * 10), fontFamily: SANS, fontSize: 64, fontWeight: 500, color: i % 2 ? C.blueLight : C.white, opacity: 0.45 + 0.55 * depth}}>
@@ -801,7 +869,7 @@ const Specs: React.FC = () => {
               </div>
             );
           })}
-          <Kick f={f} at={132} y={1330} text="→ responds in text" color={C.blueLight} size={42} />
+          <Kick f={f} at={112} y={1330} text="→ responds in text" color={C.blueLight} size={42} />
         </div>
       )}
     </AbsoluteFill>
@@ -900,15 +968,15 @@ const End: React.FC = () => {
 const SCENES: Array<{label: string; dur: number; View: React.FC}> = [
   {label: 'Intro', dur: 150, View: Intro},
   {label: 'Speed', dur: 180, View: Speed},
-  {label: 'What it can do', dur: 720, View: Capabilities},
-  {label: 'Leaderboard', dur: 300, View: Leaderboard},
-  {label: 'Specs', dur: 180, View: Specs},
+  {label: 'What it can do', dur: CAPS_DUR, View: Capabilities},
+  {label: 'Leaderboard', dur: 360, View: Leaderboard},
+  {label: 'Specs', dur: 150, View: Specs},
   {label: 'Pricing', dur: 120, View: Pricing},
   {label: 'Availability', dur: 150, View: End},
 ];
 const STARTS = SCENES.reduce<number[]>((a, s, i) => [...a, i ? a[i - 1] + SCENES[i - 1].dur : 0], []);
 if (STARTS[STARTS.length - 1] + SCENES[SCENES.length - 1].dur !== NEON_FRAMES) throw new Error('Gemini Neon scenes must add up to 1800 frames');
-if (CAP_TITLE + CAP_LEN * (CAPS.length - 1) >= 720) throw new Error('capability vignettes overflow their scene');
+if (CAP_TITLE + CAP_LEN * (CAPS.length - 1) >= CAPS_DUR) throw new Error('capability vignettes overflow their scene');
 
 const sectionAge = (f: number) => {
   let age = Infinity;

@@ -131,7 +131,7 @@ It uses no Google or Gemini logos, and the end card labels it unofficial.
 | Intro | Scattered letters assemble, then the camera zooms through "Neon" |
 | Speed | Race lanes run, then a gradient takeover |
 | What it can do | Seven push-transition vignettes with their own graphics: code typing, a fanning slide deck, an equation and Gaussian curve, an orbiting atom, a film strip, a filling spreadsheet, and a Neon → Hydrogen agent graph |
-| Leaderboard | BenchLM.ai top 7 (checked 2026-11-27), then Artificial Analysis / Agent Arena stats |
+| Leaderboard | The full BenchLM.ai overall-rankings table, top 15 with every column (verified 2026-11-27). A highlight scans down to Neon at #3, then a wall of Neon's own BenchLM benchmark scores |
 | Specs | Token stream, a thinking-level slot reel, inputs orbiting Neon |
 | Pricing | Swinging price tags |
 | Availability | Platform marquee, then the end card |
