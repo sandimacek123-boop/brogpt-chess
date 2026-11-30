@@ -3,6 +3,7 @@ dist-preview/
 uploads/
 out/*
 !out/REAL_Spinning_Crosshair_Final.mp4
+!out/Gemini_4_Neon_30s.mp4
 public/audio/*
 !public/audio/README.md
 *.beats.json

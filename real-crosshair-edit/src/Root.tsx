@@ -4,6 +4,7 @@ import {COMPOSITION_ID, DEFAULT_PROPS, DURATION_FRAMES, FPS, HEIGHT, WIDTH} from
 import {CrosshairEdit, type CrosshairEditProps} from './CrosshairEdit';
 import {FACTS_COMPOSITION_ID} from './facts/content';
 import {FACTS_FRAMES} from './facts/content';
+import {GeminiNeon, NEON_FRAMES, NEON_ID} from './neon/GeminiNeon';
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -28,6 +29,8 @@ export const RemotionRoot: React.FC = () => {
         height={HEIGHT}
         defaultProps={{...DEFAULT_PROPS, variant: 'facts'} as CrosshairEditProps}
       />
+      {/* Gemini 4 Neon: 30 s silent motion-graphics explainer */}
+      <Composition id={NEON_ID} component={GeminiNeon} durationInFrames={NEON_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} />
     </>
   );
 };

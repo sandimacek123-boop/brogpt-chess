@@ -110,3 +110,14 @@ public/fonts/            Montserrat, Geist, Geist Mono (OFL)
 ```
 
 Brand assets belong to Project Real. Remotion is free for individuals and small teams, but larger companies need a license (remotion.dev/license).
+
+## Gemini 4 Neon explainer (separate 30 s video)
+
+`out/Gemini_4_Neon_30s.mp4` is a silent 30 s, 1080×1920, 60 fps motion-graphics explainer about Google's Gemini 4 Neon, rendered from `src/neon/GeminiNeon.tsx` (composition `GeminiNeon30s`).
+
+The seven scenes are intro, speed, leaderboard, benchmarks, specs, price and availability. Every number was checked on 2026-11-30 against Google's Cloud docs, Artificial Analysis, 9to5Google and DataCamp, and the sources are listed at the top of the file. It's an unofficial fan explainer with no Google logos.
+
+```bash
+npm run render -- --neon                                                     # → out/Gemini_4_Neon_30s.mp4
+node --import tsx scripts/stills.ts --comp GeminiNeon30s --scale 0.5 300 600  # QC stills
+```

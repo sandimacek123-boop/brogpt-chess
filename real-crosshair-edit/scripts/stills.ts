@@ -1,18 +1,18 @@
 // QC helper: render individual frames to PNG with one shared browser.
-//   node --import tsx scripts/stills.ts --out out/stills [--scale 0.5] [--props p.json] 0 78 240 394 866
+//   node --import tsx scripts/stills.ts --out out/stills [--scale 0.5] [--props p.json] [--comp GeminiNeon30s] 0 78 240 394 866
 import fs from 'node:fs';
 import path from 'node:path';
 import {openBrowser, renderStill, selectComposition} from '@remotion/renderer';
 import {ROOT, chromiumOptions, findBrowser, getBundle, mergeProps} from './render-core';
 import {COMPOSITION_ID, type EditProps} from '../src/config';
 
-export const renderStills = async (frames: number[], outDir: string, scale = 1, props: Partial<EditProps> = {}) => {
+export const renderStills = async (frames: number[], outDir: string, scale = 1, props: Partial<EditProps> = {}, compositionId = COMPOSITION_ID) => {
   fs.mkdirSync(outDir, {recursive: true});
   const serveUrl = await getBundle();
   const browserExecutable = findBrowser();
   const puppeteerInstance = await openBrowser('chrome', {browserExecutable, chromiumOptions});
   const inputProps = mergeProps(props);
-  const composition = await selectComposition({serveUrl, id: COMPOSITION_ID, inputProps, puppeteerInstance});
+  const composition = await selectComposition({serveUrl, id: compositionId, inputProps, puppeteerInstance});
   const files: string[] = [];
   try {
     for (const f of frames) {
@@ -41,5 +41,6 @@ if (argv.length && import.meta.url === `file://${process.argv[1]}`) {
   const scale = Number(take('scale') ?? 1);
   const propsFile = take('props');
   const props = propsFile ? JSON.parse(fs.readFileSync(propsFile, 'utf8')) : {};
-  await renderStills(argv.map(Number), out, scale, props);
+  const comp = take('comp') ?? COMPOSITION_ID;
+  await renderStills(argv.map(Number), out, scale, props, comp);
 }
