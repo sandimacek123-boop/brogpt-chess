@@ -113,9 +113,30 @@ Brand assets belong to Project Real. Remotion is free for individuals and small 
 
 ## Gemini 4 Neon explainer (separate 30 s video)
 
-`out/Gemini_4_Neon_30s.mp4` is a silent 30 s, 1080×1920, 60 fps kinetic-typography explainer about Google's Gemini 4 Neon, rendered from `src/neon/GeminiNeon.tsx` (composition `GeminiNeon30s`).
+`out/Gemini_4_Neon_30s.mp4` is a silent 30 s, 1080×1920, 60 fps kinetic-typography and motion-graphics explainer about Google's Gemini 4 Neon. It's rendered from `src/neon/GeminiNeon.tsx` (composition `GeminiNeon30s`).
 
-It's styled in the Gemini visual language: Gemini-app dark, the blue→purple→pink Gemini gradient, Google Sans Flex (OFL, `public/fonts/LICENSE-GoogleSansFlex.txt`), sentence-case copy and blur-rise motion. It uses no Google or Gemini logos, and the end card labels it unofficial. The type is the whole video. The script is a list of beats of a few giant words each, and each word slams, slides, rises or counts in before a hard cut to the next. The beats are grouped into seven sections: intro, speed, leaderboard, benchmarks, specs, price and availability. To edit the video, edit the `SECTIONS` script at the top of the file. Beat lengths are in frames, and they must add up to 1800. Every number was checked on 2026-11-30 against Google's Cloud docs, Artificial Analysis, 9to5Google and DataCamp, and the sources are listed at the top of the file. It's an unofficial fan explainer with no Google logos.
+**Look.** It's styled in the Gemini visual language:
+
+- Gemini-app dark background
+- the blue→purple→pink Gemini gradient
+- Google Sans Flex (OFL, `public/fonts/LICENSE-GoogleSansFlex.txt`)
+- Material emphasized easing
+
+It uses no Google or Gemini logos, and the end card labels it unofficial.
+
+**Scenes.**
+
+| Scene | What moves |
+| --- | --- |
+| Intro | Scattered letters assemble, then the camera zooms through "Neon" |
+| Speed | Race lanes run, then a gradient takeover |
+| What it can do | Seven push-transition vignettes with their own graphics: code typing, a fanning slide deck, an equation and Gaussian curve, an orbiting atom, a film strip, a filling spreadsheet, and a Neon → Hydrogen agent graph |
+| Leaderboard | BenchLM.ai top 7 (checked 2026-11-27), then Artificial Analysis / Agent Arena stats |
+| Specs | Token stream, a thinking-level slot reel, inputs orbiting Neon |
+| Pricing | Swinging price tags |
+| Availability | Platform marquee, then the end card |
+
+Every number was checked on 2026-11-30, and the sources are listed at the top of the file.
 
 ```bash
 npm run render -- --neon                                                     # → out/Gemini_4_Neon_30s.mp4
