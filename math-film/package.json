@@ -1,0 +1,25 @@
+{
+  "name": "math-film",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mathematics — a 30 s Apple-style film (Remotion, 1920x1080, 60 fps, 1800 frames)",
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "soundtrack": "python3 scripts/soundtrack.py",
+    "render": "remotion render src/index.ts MathFilm out/Mathematics_30s.mp4",
+    "still": "remotion still src/index.ts MathFilm",
+    "check": "node scripts/check.mjs out/Mathematics_30s.mp4",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.540",
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
+    "remotion": "4.0.540"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.18",
+    "typescript": "5.9.3"
+  }
+}
