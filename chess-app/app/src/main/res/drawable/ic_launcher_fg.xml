@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- a simple pawn inside the adaptive-icon safe zone -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M54,30 a9,9 0 1,1 -0.01,0 Z M47,48 h14 l-2,6 h-10 Z M48,54 h12 l5,16 h-22 Z M37,70 h34 v8 h-34 Z" />
+</vector>
