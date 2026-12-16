@@ -169,6 +169,32 @@ const drawCard = (ctx: Ctx, beat: FactBeat, lt: number) => {
   ctx.fillText(`SOURCE · ${beat.src}`, INNER_X, CARD_Y + CARD_H - 36);
 };
 
+const drawTextEnd = (ctx: Ctx, lt: number, [title, tag, url, note]: [string, string, string, string]) => {
+  const A = smoothstep(0, 14, lt);
+  scrim(ctx, A);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  ctx.globalAlpha = A * smoothstep(4, 22, lt);
+  ctx.font = `700 ${fitHeadline(ctx, [title], 860, 150)}px ${DISPLAY}`;
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillText(title, WIDTH / 2, 900);
+  ctx.globalAlpha = A * smoothstep(16, 34, lt);
+  ctx.letterSpacing = '14px';
+  ctx.font = `600 44px ${SANS}`;
+  ctx.fillStyle = CYAN;
+  ctx.fillText(tag, WIDTH / 2 + 7, 1040);
+  ctx.letterSpacing = '0px';
+  ctx.globalAlpha = A * smoothstep(30, 50, lt);
+  ctx.font = `600 66px ${SANS}`;
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillText(url, WIDTH / 2, 1180);
+  ctx.globalAlpha = A * smoothstep(44, 62, lt);
+  ctx.font = `400 20px ${MONO}`;
+  ctx.fillStyle = 'rgba(255,255,255,0.55)';
+  ctx.fillText(note, WIDTH / 2, 1260);
+  ctx.textAlign = 'left';
+};
+
 const drawEnd = (ctx: Ctx, lt: number, icon: HTMLCanvasElement) => {
   const A = smoothstep(0, 14, lt);
   if (A <= 0.001) return;
@@ -239,14 +265,15 @@ const drawGrain = (ctx: Ctx, frame: number) => {
   ctx.restore();
 };
 
-export const drawFactsOverlay = (ctx: Ctx, frame: number, extra: OverlayExtra) => {
-  const b = Math.min(FACT_BEATS.length - 1, Math.floor(frame / BEAT_FRAMES));
+export const drawFactsOverlay = (ctx: Ctx, frame: number, extra: OverlayExtra, beats: FactBeat[] = FACT_BEATS) => {
+  const b = Math.min(beats.length - 1, Math.floor(frame / BEAT_FRAMES));
   const lt = frame - b * BEAT_FRAMES;
-  const beat = FACT_BEATS[b];
+  const beat = beats[b];
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalCompositeOperation = 'source-over';
-  if (beat.kind === 'end') drawEnd(ctx, lt, extra.logoIcon);
+  if (beat.end) drawTextEnd(ctx, lt, beat.end);
+  else if (beat.kind === 'end') drawEnd(ctx, lt, extra.logoIcon);
   else drawCard(ctx, beat, lt);
   drawGrain(ctx, frame);
   const fade = smoothstep(FACTS_FRAMES - 16, FACTS_FRAMES - 1, frame);

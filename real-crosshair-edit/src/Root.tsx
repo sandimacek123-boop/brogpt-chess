@@ -2,7 +2,7 @@ import React from 'react';
 import {Composition} from 'remotion';
 import {COMPOSITION_ID, DEFAULT_PROPS, DURATION_FRAMES, FPS, HEIGHT, WIDTH} from './config';
 import {CrosshairEdit, type CrosshairEditProps} from './CrosshairEdit';
-import {FACTS_COMPOSITION_ID} from './facts/content';
+import {ASTRA_COMPOSITION_ID, FACTS_COMPOSITION_ID} from './facts/content';
 import {FACTS_FRAMES} from './facts/content';
 
 export const RemotionRoot: React.FC = () => {
@@ -27,6 +27,16 @@ export const RemotionRoot: React.FC = () => {
         width={WIDTH}
         height={HEIGHT}
         defaultProps={{...DEFAULT_PROPS, variant: 'facts'} as CrosshairEditProps}
+      />
+      {/* GPT-6.3 Astra launch recap: same engine, different beats */}
+      <Composition
+        id={ASTRA_COMPOSITION_ID}
+        component={CrosshairEdit}
+        durationInFrames={FACTS_FRAMES}
+        fps={FPS}
+        width={WIDTH}
+        height={HEIGHT}
+        defaultProps={{...DEFAULT_PROPS, variant: 'astra'} as CrosshairEditProps}
       />
     </>
   );

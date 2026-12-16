@@ -5,6 +5,7 @@ import {assetsKey, getCachedAssets, loadAssets, type Assets} from './engine/asse
 import {createTargets, renderFrame, type FrameInfo, type RenderTargets} from './engine/render';
 import {buildTimeline} from './engine/timeline';
 import {buildFactsTimeline} from './facts/timeline';
+import {ASTRA_BEATS} from './facts/content';
 
 /** 'assets/x.png' → staticFile, URLs pass through. */
 export const resolveSrc = (src: string) => {
@@ -17,7 +18,7 @@ export type CrosshairEditProps = EditProps & {
   previewMaxSamples?: number;
   onFrameInfo?: (info: FrameInfo) => void;
   /** 'main' = the first 15 s edit · 'facts' = the fact-file section (its own composition) */
-  variant?: 'main' | 'facts';
+  variant?: 'main' | 'facts' | 'astra';
 };
 
 export const CrosshairEdit: React.FC<CrosshairEditProps> = (props) => {
@@ -54,7 +55,7 @@ export const CrosshairEdit: React.FC<CrosshairEditProps> = (props) => {
     audio.beats,
   ]);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const timeline = useMemo(() => (props.variant === 'facts' ? buildFactsTimeline() : buildTimeline(props)), [tlKey, props.variant]);
+  const timeline = useMemo(() => (props.variant === 'astra' ? buildFactsTimeline(ASTRA_BEATS) : props.variant === 'facts' ? buildFactsTimeline() : buildTimeline(props)), [tlKey, props.variant]);
 
   useLayoutEffect(() => {
     if (assets && assets.key === key) return;

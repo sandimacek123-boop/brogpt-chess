@@ -6,7 +6,7 @@
 import {clamp, makeCurve, smoothstep, type Key} from '../engine/bezier';
 import {RING_SPECS, STREAKS} from '../engine/rings';
 import type {CameraSample, FrameState, LogoState, Timeline} from '../engine/timeline';
-import {BEAT_FRAMES, FACT_BEATS, FACTS_FRAMES} from './content';
+import {BEAT_FRAMES, FACT_BEATS, FACTS_FRAMES, type FactBeat} from './content';
 import {drawFactsOverlay} from './overlay';
 
 const LAST_BEAT = FACT_BEATS.length - 1;
@@ -38,7 +38,7 @@ const LOGO_OFF: LogoState = {
   glow: 0,
 };
 
-export const buildFactsTimeline = (): Timeline => {
+export const buildFactsTimeline = (beats: FactBeat[] = FACT_BEATS): Timeline => {
   const rotation = makeCurve(keys);
   const zoom = makeCurve([
     {f: 0, v: 1},
@@ -72,7 +72,7 @@ export const buildFactsTimeline = (): Timeline => {
     const f = clamp(frame, 0, FACTS_FRAMES - 1);
     const b = beatOf(f);
     const lt = f - b * BEAT_FRAMES;
-    const beat = FACT_BEATS[b];
+    const beat = beats[b];
     const cutFlash = lt < 24 ? Math.exp(-lt / 5) : 0;
     return {
       t: f,
@@ -83,7 +83,7 @@ export const buildFactsTimeline = (): Timeline => {
       ca: 0.12 + 0.55 * Math.exp(-lt / 9),
       swap: false,
       scene: beat.scene,
-      prevScene: b > 0 ? FACT_BEATS[b - 1].scene : null,
+      prevScene: b > 0 ? beats[b - 1].scene : null,
       wipe: 1,
       panelsIris: 1,
       panelsAlpha: 0.72,
@@ -101,10 +101,10 @@ export const buildFactsTimeline = (): Timeline => {
         saturate: 0.95,
         vignette: 0.6,
       },
-      bgWave: 0.35,
+      bgWave: beats === FACT_BEATS ? 0.35 : 0, // the wave is REAL's artwork
       logo: LOGO_OFF,
       collapse: 0,
-      overlay: (ctx, extra) => drawFactsOverlay(ctx, extra.frame, extra),
+      overlay: (ctx, extra) => drawFactsOverlay(ctx, extra.frame, extra, beats),
     };
   };
 
