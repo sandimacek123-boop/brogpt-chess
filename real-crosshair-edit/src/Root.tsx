@@ -4,6 +4,8 @@ import {COMPOSITION_ID, DEFAULT_PROPS, DURATION_FRAMES, FPS, HEIGHT, WIDTH} from
 import {CrosshairEdit, type CrosshairEditProps} from './CrosshairEdit';
 import {FACTS_COMPOSITION_ID} from './facts/content';
 import {FACTS_FRAMES} from './facts/content';
+import {FILM_FRAMES, FILM_HEIGHT, FILM_ID, FILM_WIDTH} from './film/cues';
+import {Film} from './film/Film';
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -28,6 +30,8 @@ export const RemotionRoot: React.FC = () => {
         height={HEIGHT}
         defaultProps={{...DEFAULT_PROPS, variant: 'facts'} as CrosshairEditProps}
       />
+      {/* the 30 s brand film for projectreal.gg (16:9, with its own score) */}
+      <Composition id={FILM_ID} component={Film} durationInFrames={FILM_FRAMES} fps={FPS} width={FILM_WIDTH} height={FILM_HEIGHT} />
     </>
   );
 };

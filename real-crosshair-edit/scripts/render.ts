@@ -3,6 +3,7 @@
 //   npm run render -- --props my-props.json       → use props exported from the preview UI
 //   npm run render:music -- --audio public/audio/montagem-mythical.mp3 [--offset 12.3] [--no-sync]
 //                                                 → out/REAL_Spinning_Crosshair_Final_music.mp4 (+ the no-audio version)
+//   npm run render:film                           → out/REAL_Brand_Film_30s.mp4 (writes the score first)
 //   extra: --crf 16  --concurrency 4  --frames 0-119  --out path.mp4  --still 300
 import fs from 'node:fs';
 import path from 'node:path';
@@ -11,6 +12,7 @@ import {ROOT, mergeProps, runRender, runStill} from './render-core';
 import {analyzeFile} from './analyze-audio';
 import {COMPOSITION_ID, EXPORT_FILENAME, type EditProps} from '../src/config';
 import {FACTS_COMPOSITION_ID} from '../src/facts/content';
+import {FILM_FRAMES, FILM_ID} from '../src/film/cues';
 
 const args = process.argv.slice(2);
 const flag = (name: string) => args.includes(`--${name}`);
@@ -66,8 +68,9 @@ const main = async () => {
   const frameRange = frames ? (frames.split('-').map(Number) as [number, number]) : undefined;
   const still = opt('still');
   // --facts renders the 15 s fact-file section (composition RealCrosshairFacts) instead of the first edit
-  const compositionId = flag('facts') ? FACTS_COMPOSITION_ID : COMPOSITION_ID;
-  const defaultName = flag('facts') ? 'REAL_Facts_Section_15s.mp4' : EXPORT_FILENAME;
+  // --film renders the 30 s brand film
+  const compositionId = flag('film') ? FILM_ID : flag('facts') ? FACTS_COMPOSITION_ID : COMPOSITION_ID;
+  const defaultName = flag('film') ? 'REAL_Brand_Film_30s.mp4' : flag('facts') ? 'REAL_Facts_Section_15s.mp4' : EXPORT_FILENAME;
   if (still) {
     const out = opt('out') ?? path.join(ROOT, 'out', `still-${still}.png`);
     await runStill(Number(still), out, props, compositionId);
@@ -95,7 +98,7 @@ const main = async () => {
         const pct = Math.floor(p.progress * 100);
         if (pct !== last) {
           last = pct;
-          process.stdout.write(`\r[${t.withAudio ? 'music' : 'silent'}] ${p.stage} ${pct}%  frames ${p.renderedFrames ?? 0}/${frameRange ? frameRange[1] - frameRange[0] + 1 : 900}   `);
+          process.stdout.write(`\r[${t.withAudio ? 'music' : 'silent'}] ${p.stage} ${pct}%  frames ${p.renderedFrames ?? 0}/${frameRange ? frameRange[1] - frameRange[0] + 1 : flag('film') ? FILM_FRAMES : 900}   `);
         }
       },
     });

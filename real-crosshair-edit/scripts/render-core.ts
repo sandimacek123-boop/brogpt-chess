@@ -7,6 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {bundle} from '@remotion/bundler';
 import {renderMedia, renderStill, selectComposition, type RenderMediaOnProgress} from '@remotion/renderer';
 import {COMPOSITION_ID, mergeProps, type EditProps} from '../src/config';
+import {FILM_ID} from '../src/film/cues';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -59,7 +60,8 @@ export const chromiumOptions = {gl: 'swangle' as const};
 export const runRender = async (job: RenderJob) => {
   const inputProps = mergeProps(job.props);
   if (!job.withAudio) inputProps.audio = {...inputProps.audio, enabled: false};
-  const hasAudio = job.withAudio && Boolean(inputProps.audio.src) && inputProps.audio.enabled;
+  // the brand film carries its own score; the edits only get audio when a track is supplied
+  const hasAudio = job.compositionId === FILM_ID || (job.withAudio && Boolean(inputProps.audio.src) && inputProps.audio.enabled);
   if (job.withAudio && !hasAudio) throw new Error('Music export requested but no audio track is set/enabled.');
 
   job.onProgress?.({stage: 'bundling', progress: 0});

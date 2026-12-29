@@ -3,6 +3,7 @@ dist-preview/
 uploads/
 out/*
 !out/REAL_Spinning_Crosshair_Final.mp4
+!out/REAL_Brand_Film_30s.mp4
 public/audio/*
 !public/audio/README.md
 *.beats.json

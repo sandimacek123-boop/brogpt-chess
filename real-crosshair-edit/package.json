@@ -8,9 +8,11 @@
     "studio": "remotion studio src/index.ts",
     "preview": "node --import tsx server/render-server.ts",
     "render": "node --import tsx scripts/render.ts",
+    "render:film": "node --import tsx scripts/film-audio.ts && node --import tsx scripts/render.ts --film",
     "render:music": "node --import tsx scripts/render.ts --music",
     "analyze-audio": "node --import tsx scripts/analyze-audio.ts",
     "verify": "node --import tsx scripts/verify.ts",
+    "verify:film": "node --import tsx scripts/film-verify.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -23,12 +25,14 @@
     "@remotion/renderer": "4.0.540",
     "react": "19.2.9",
     "react-dom": "19.2.9",
-    "remotion": "4.0.540"
+    "remotion": "4.0.540",
+    "three": "0.188.0"
   },
   "devDependencies": {
     "@types/node": "22.15.3",
     "@types/react": "19.2.18",
     "@types/react-dom": "19.2.7",
+    "@types/three": "0.188.0",
     "@vitejs/plugin-react": "6.1.2",
     "tsx": "4.23.15",
     "typescript": "5.9.3",

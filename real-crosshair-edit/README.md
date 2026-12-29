@@ -110,3 +110,34 @@ public/fonts/            Montserrat, Geist, Geist Mono (OFL)
 ```
 
 Brand assets belong to Project Real. Remotion is free for individuals and small teams, but larger companies need a license (remotion.dev/license).
+
+---
+
+# REAL — 30 s brand film
+
+`out/REAL_Brand_Film_30s.mp4`: 1920×1080, 60 fps, 1800 frames, stereo score. A separate composition (`RealBrandFilm`); the crosshair edit above is untouched.
+
+**Idea:** it starts with one line and ends with everyone. A cursor types a comment, the app runs it, and the 355,000 users listed on projectreal.gg appear as 355,000 individually rendered lights that assemble into the official symbol.
+
+| Time | Shot |
+| --- | --- |
+| 0–4 | A cursor types `-- it starts with one line` |
+| 4–8 | Four macros of the mark in polished metal, light sweeping across it |
+| 8–9.5 | "Run every script." One word per beat |
+| 9.5–13.5 | The editor, then a whip into the Inject button and a click |
+| 13.5–15 | `<5s` |
+| 15–18 | ScriptHub: a wall of 513 script cards flips to life |
+| 18–20 | `$0`, with the daily-key terms in the fine print |
+| 20–26 | "This is one Real user." → "These are the other 354,999." → the symbol |
+| 26–30 | Lockup, projectreal.gg |
+
+```bash
+npm run render:film    # writes the score, then renders out/REAL_Brand_Film_30s.mp4 (slow without a GPU)
+npm run verify:film    # frame count, codec, loudness, unintended black, cuts on the beat grid
+```
+
+- **Picture:** `src/film/` is hand-written WebGL on three.js. Each frame averages up to 18 sub-frames with jittered shutter time, lens position and sub-pixel offset, so motion blur, depth of field and anti-aliasing are real rather than faked.
+- **Score:** `scripts/film-audio.ts` synthesises all music and sound design in code (120 BPM, −14 LUFS). There are no samples, so there is nothing to license.
+- **Sync:** `src/film/cues.ts` is the single cue sheet for both.
+- **Facts on screen** come from projectreal.gg, checked 2026-12-29: "Run every script.", under 5 s injection, 355k+ trusted users, free with a 24-hour key every 23 hours via ad-steps, Windows. If the site changes, update `cues.ts` and the copy in `film.ts`.
+- **Editor window** is a vector redraw of the official screenshot (`src/film/editor.ts`) so it stays sharp in close-up, and is labelled "Screen simulated." on screen.
