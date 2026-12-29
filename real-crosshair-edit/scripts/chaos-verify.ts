@@ -31,7 +31,7 @@ assert.ok(Math.abs(Number(probe.format.duration) - CHAOS_FRAMES / FPS) < 0.06, `
 const {stderr, stdout} = run('ffmpeg', ['-hide_banner', '-nostats', '-i', file, '-vf', 'scale=270:-2,signalstats,scdet=t=100,metadata=print:file=-', '-af', 'ebur128=peak=true:framelog=quiet', '-f', 'null', '-']);
 const lufs = Number(/I:\s+(-?[\d.]+) LUFS/.exec(stderr.slice(stderr.lastIndexOf('Integrated loudness')))?.[1]);
 const peak = Number(/Peak:\s+(-?[\d.]+) dBFS/.exec(stderr)?.[1]);
-assert.ok(lufs > -10.5 && lufs < -7, `loudness ${lufs} LUFS`);
+assert.ok(lufs > -7.5 && lufs < -4, `loudness ${lufs} LUFS`);
 assert.ok(peak <= 0, `true peak ${peak} dBFS`);
 
 // the file: the picture really changes on those frames (catches a drifting join)

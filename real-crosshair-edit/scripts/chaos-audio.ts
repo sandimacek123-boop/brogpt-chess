@@ -97,8 +97,8 @@ const eight = (at: number, len: number, note: number, g = 1, from = note + 7) =>
   put(band, at, len, (t) => {
     const p = osc[i++] ?? 0;
     const x = Math.sin(TAU * p) + 0.35 * Math.sin(TAU * 2 * p + 0.6);
-    return hp(lp(Math.tanh(x * 9 + 0.35) + 0.35 * Math.tanh(Math.sin(TAU * 3 * p) * 5), 1500 + 1800 * Math.exp(-t * 9)), 105) * env(t);
-  }, {gain: 0.26 * g});
+    return hp(lp(Math.tanh(x * 9 + 0.35) + 0.35 * Math.tanh(Math.sin(TAU * 3 * p) * 5), 1500 + 1800 * Math.exp(-t * 9)), 95) * env(t);
+  }, {gain: 0.40 * g});
 };
 /** the growl: two folded saws through a talking formant */
 const growl = (at: number, len: number, note: number, rate: number, g = 1) => {
@@ -415,12 +415,13 @@ for (const ch of [0, 1]) {
 
 // ---------------------------------------------------------------- master
 kicks.sort((a, b) => a - b);
-const G = {vox: 1.0, drums: 0.95, low: 0.95, band: 0.78, fx: 0.72, hall: 0.6};
+const G = {vox: 1.15, drums: 0.95, low: 0.95, band: 0.78, fx: 0.72, hall: 0.6};
 const out = bus();
 for (const ch of [0, 1]) {
   const subLp = [filter('lp', 0.7), filter('lp', 0.7)];
   const infra = filter('hp', 0.7);
   const bandHp = filter('hp', 0.7);
+  const lid = [filter('lp', 0.54), filter('lp', 1.3)]; // clipped fizz above 15 kHz makes AAC encoders overshoot
   let k = -1;
   for (let i = 0; i < N; i++) {
     const t = i / SR;
@@ -430,15 +431,16 @@ for (const ch of [0, 1]) {
     const gap = n > 27.98 && n < 28.98; // the held breath before the bomb
     const quiet = gap ? 0.45 : 1 - 0.45 * clamp((n - 24.6) / 0.6, 0, 1) * clamp((27 - n) / 0.02, 0, 1);
     const lowMono = subLp[1](subLp[0](low[0][i] + low[1][i], 190), 190) * 0.5;
-    const bass = Math.tanh(infra(lowMono, 24) * 1.9 * G.low); // clipped on its own so it never smears the voice
+    const bass = Math.tanh(infra(lowMono, 24) * 4.2 * G.low); // clipped on its own so it never smears the voice
     const top = vox[ch][i] * G.vox * (1 - 0.30 * d) + drums[ch][i] * G.drums + bandHp(band[ch][i], 100) * G.band * (1 - 0.35 * d) * (gap ? 0.15 : 1) + fx[ch][i] * G.fx + hall[ch][i] * G.hall;
-    out[ch][i] = (bass * 0.62 + Math.tanh(top * 0.8) * 0.95) * quiet;
+    // two clippers in a row: loud and ugly on purpose, with the voice riding on a flat-topped sub
+    out[ch][i] = lid[1](lid[0](Math.tanh((bass + Math.tanh(top * 1.6) * 0.8) * 1.25), 15000), 15000) * quiet;
   }
 }
 // look-ahead limiter, then a hard stop with the picture
 const AHEAD = Math.round(SR * 0.0025);
-const CEIL = 0.80;
-const DRIVE = 1.35;
+const CEIL = 0.72;
+const DRIVE = 0.86;
 let g = 1;
 const need = new Float32Array(N);
 for (let i = 0; i < N; i++) need[i] = Math.min(1, CEIL / Math.max(1e-6, Math.abs(out[0][i] * DRIVE), Math.abs(out[1][i] * DRIVE)));
@@ -450,7 +452,7 @@ for (let i = 0; i < N; i++) {
 }
 let peak = 0;
 for (let i = 0; i < N; i++) {
-  g = hold[i] < g ? g + (hold[i] - g) * 0.06 : g + (hold[i] - g) * 0.00025;
+  g = hold[i] < g ? g + (hold[i] - g) * 0.06 : g + (hold[i] - g) * 0.0012;
   const t = i / SR;
   const fade = Math.min(1, t * 200) * clamp((N / SR - 0.02 - t) / 0.12, 0, 1);
   for (const ch of [0, 1]) {
