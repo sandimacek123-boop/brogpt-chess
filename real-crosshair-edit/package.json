@@ -9,10 +9,12 @@
     "preview": "node --import tsx server/render-server.ts",
     "render": "node --import tsx scripts/render.ts",
     "render:film": "node --import tsx scripts/film-audio.ts && node --import tsx scripts/render.ts --film",
+    "render:chaos": "node --import tsx scripts/chaos-audio.ts && node --import tsx scripts/render.ts --chaos",
     "render:music": "node --import tsx scripts/render.ts --music",
     "analyze-audio": "node --import tsx scripts/analyze-audio.ts",
     "verify": "node --import tsx scripts/verify.ts",
     "verify:film": "node --import tsx scripts/film-verify.ts",
+    "verify:chaos": "node --import tsx scripts/chaos-verify.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

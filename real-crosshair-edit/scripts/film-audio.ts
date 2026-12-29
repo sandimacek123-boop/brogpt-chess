@@ -1,22 +1,18 @@
 // Original score + sound design for the brand film, synthesised from nothing:
 // no samples, nothing to license. Reads the same cue sheet as the picture.
 //   node --import tsx scripts/film-audio.ts   → public/audio/real-film-score.wav
-import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {CUT, FILM_SCORE, TYPED, FIRST_LINE} from '../src/film/cues';
 import {rng} from '../src/film/mesh';
+import {SR, TAU, type Bus, clamp, fft, filter, midi, saw as blep, writeWav} from './synth';
 
-const SR = 48000;
 const DUR = CUT.end;
 const N = SR * DUR;
-const TAU = Math.PI * 2;
 const rand = rng(2026);
 const noise = () => rand() * 2 - 1;
-const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
-const midi = (n: number) => 440 * 2 ** ((n - 69) / 12);
+const saw = (f: number, phase = rand()) => blep(f, phase);
 
-type Bus = [Float32Array, Float32Array];
 const bus = (): Bus => [new Float32Array(N), new Float32Array(N)];
 const dry = bus(); // drums, clicks: untouched by the ducker
 const music = bus(); // ducked by the kick
@@ -36,36 +32,6 @@ const put = (b: Bus, at: number, len: number, f: (t: number, i: number) => numbe
       send[1][s + i] += v * r * hall;
     }
   }
-};
-
-/** state-variable filter, cutoff may move */
-const filter = (kind: 'lp' | 'bp' | 'hp', q = 0.8) => {
-  let ic1 = 0;
-  let ic2 = 0;
-  return (x: number, fc: number) => {
-    const g = Math.tan((Math.PI * clamp(fc, 10, SR * 0.45)) / SR);
-    const a1 = 1 / (1 + g * (g + 1 / q));
-    const v3 = x - ic2;
-    const v1 = a1 * ic1 + g * a1 * v3;
-    const v2 = ic2 + g * a1 * ic1 + g * g * a1 * v3;
-    ic1 = 2 * v1 - ic1;
-    ic2 = 2 * v2 - ic2;
-    return kind === 'lp' ? v2 : kind === 'bp' ? v1 / q : x - v1 / q - v2;
-  };
-};
-
-/** band-limited saw (polyBLEP) */
-const saw = (f: number, phase = rand()) => {
-  let p = phase;
-  const d = f / SR;
-  return () => {
-    p += d;
-    if (p >= 1) p -= 1;
-    let v = 2 * p - 1;
-    if (p < d) v -= -((1 - p / d) ** 2);
-    else if (p > 1 - d) v -= (1 - (1 - p) / d) ** 2;
-    return v;
-  };
 };
 
 // ---------------------------------------------------------------- voices
@@ -313,41 +279,6 @@ whoosh(27.3, 0.3, 0.35, 0.12, 0.5, -0.5);
 boom(28, 0.4, 70, 36.7, 3, 1.3);
 
 // ---------------------------------------------------------------- hall: convolution with a decaying, darkening noise tail
-const fft = (re: Float64Array, im: Float64Array, inv = false) => {
-  const n = re.length;
-  for (let i = 1, j = 0; i < n; i++) {
-    let bit = n >> 1;
-    for (; j & bit; bit >>= 1) j ^= bit;
-    j ^= bit;
-    if (i < j) {
-      [re[i], re[j]] = [re[j], re[i]];
-      [im[i], im[j]] = [im[j], im[i]];
-    }
-  }
-  for (let len = 2; len <= n; len <<= 1) {
-    const a = ((inv ? TAU : -TAU) / len);
-    const half = len >> 1;
-    const cs = new Float64Array(half);
-    const sn = new Float64Array(half);
-    for (let k = 0; k < half; k++) {
-      cs[k] = Math.cos(a * k);
-      sn[k] = Math.sin(a * k);
-    }
-    for (let i = 0; i < n; i += len) {
-      for (let k = 0; k < half; k++) {
-        const p = i + k;
-        const q = p + half;
-        const xr = re[q] * cs[k] - im[q] * sn[k];
-        const xi = re[q] * sn[k] + im[q] * cs[k];
-        re[q] = re[p] - xr;
-        im[q] = im[p] - xi;
-        re[p] += xr;
-        im[p] += xi;
-      }
-    }
-  }
-  if (inv) for (let i = 0; i < n; i++) re[i] /= n;
-};
 const size = 1 << Math.ceil(Math.log2(N + SR * 4));
 const out = bus();
 for (const ch of [0, 1]) {
@@ -392,21 +323,6 @@ const DRIVE = 0.95;
 let peak = 0;
 for (const ch of out) for (let i = 0; i < N; i++) peak = Math.max(peak, Math.abs((ch[i] = Math.tanh(ch[i] * DRIVE))));
 if (!Number.isFinite(peak) || peak < 0.1) throw new Error(`Score rendered badly (peak ${peak})`);
-const wav = Buffer.alloc(44 + N * 4);
-wav.write('RIFF', 0);
-wav.writeUInt32LE(36 + N * 4, 4);
-wav.write('WAVEfmt ', 8);
-wav.writeUInt32LE(16, 16);
-wav.writeUInt16LE(1, 20);
-wav.writeUInt16LE(2, 22);
-wav.writeUInt32LE(SR, 24);
-wav.writeUInt32LE(SR * 4, 28);
-wav.writeUInt16LE(4, 32);
-wav.writeUInt16LE(16, 34);
-wav.write('data', 36);
-wav.writeUInt32LE(N * 4, 40);
-for (let i = 0; i < N; i++) for (const ch of [0, 1]) wav.writeInt16LE(Math.round((out[ch][i] / peak) * 0.69 * 32767 + (rand() - rand()) * 0.5), 44 + i * 4 + ch * 2);
 const file = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../public', FILM_SCORE);
-fs.mkdirSync(path.dirname(file), {recursive: true});
-fs.writeFileSync(file, wav);
+writeWav(file, out, 0.69 / peak, rand);
 console.log(`score → ${file}  (peak before master ${peak.toFixed(3)})`);

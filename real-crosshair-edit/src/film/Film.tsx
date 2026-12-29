@@ -1,7 +1,7 @@
 import React, {useLayoutEffect, useRef, useState} from 'react';
 import {AbsoluteFill, Audio, cancelRender, continueRender, delayRender, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {FILM_HEIGHT, FILM_SCORE, FILM_WIDTH} from './cues';
-import {createFilm} from './film';
+import {createFilm} from './shots';
 
 type FilmInstance = Awaited<ReturnType<typeof createFilm>>;
 

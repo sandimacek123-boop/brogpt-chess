@@ -23,12 +23,12 @@ import {LOOK, createStage, crowdMaterial, metal, plane, texture, type Light, typ
 type V3 = [number, number, number];
 const ASPECT = W / H;
 /** 0→1 between two times */
-const seg = (t: number, a: number, b: number, ease: (x: number) => number = easeInOut) => ease(clamp((t - a) / (b - a), 0, 1));
+export const seg = (t: number, a: number, b: number, ease: (x: number) => number = easeInOut) => ease(clamp((t - a) / (b - a), 0, 1));
 /** decaying hit */
-const hit = (t: number, at: number, rate = 7) => (t < at ? 0 : Math.exp(-(t - at) * rate));
+export const hit = (t: number, at: number, rate = 7) => (t < at ? 0 : Math.exp(-(t - at) * rate));
 const mix3 = (a: V3, b: V3, k: number): V3 => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
 
-const pose = (cam: PerspectiveCamera, pos: V3, at: V3, fov: number, roll = 0) => {
+export const pose = (cam: PerspectiveCamera, pos: V3, at: V3, fov: number, roll = 0) => {
   cam.position.set(...pos);
   cam.up.set(Math.sin(roll), Math.cos(roll), 0);
   cam.fov = fov;
@@ -39,7 +39,7 @@ const pose = (cam: PerspectiveCamera, pos: V3, at: V3, fov: number, roll = 0) =>
   return Math.hypot(pos[0] - at[0], pos[1] - at[1], pos[2] - at[2]);
 };
 
-const makeCanvas = (w: number, h: number) => {
+export const makeCanvas = (w: number, h: number) => {
   const c = document.createElement('canvas');
   c.width = Math.ceil(w);
   c.height = Math.ceil(h);

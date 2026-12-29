@@ -1,0 +1,138 @@
+<!doctype html>
+<!-- The suited figure: one signed-distance model, posed by joints, ray-marched to cut-out sprites.
+     No photographs and no real people. Driven by figures.cjs. -->
+<canvas id="c"></canvas>
+<script>
+const FRAG = `#version 300 es
+precision highp float; out vec4 O;
+uniform vec2 res, off; uniform vec3 ro, ta; uniform float fov, shirtOnly;
+uniform vec3 C, P, sh[2], el[2], wr[2], hp[2], kn[2], an[2]; uniform mat3 Cm, Pm, H[2], Ft[2]; uniform vec2 curl[2], spread[2];
+float h13(vec3 p){ p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
+float vn(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(mix(h13(i), h13(i + vec3(1,0,0)), f.x), mix(h13(i + vec3(0,1,0)), h13(i + vec3(1,1,0)), f.x), f.y), mix(mix(h13(i + vec3(0,0,1)), h13(i + vec3(1,0,1)), f.x), mix(h13(i + vec3(0,1,1)), h13(i + vec3(1,1,1)), f.x), f.y), f.z); }
+float smin(float a, float b, float k){ float h = max(k - abs(a - b), 0.) / k; return min(a, b) - h * h * k * .25; }
+float smax(float a, float b, float k){ return -smin(-a, -b, k); }
+float box(vec3 p, vec3 b, float r){ vec3 q = abs(p) - b + r; return length(max(q, 0.)) + min(max(q.x, max(q.y, q.z)), 0.) - r; }
+float cap(vec3 p, vec3 a, vec3 b, float ra, float rb, out float t){ vec3 q = p - a, d = b - a; t = clamp(dot(q, d) / dot(d, d), 0., 1.); return length(q - d * t) - mix(ra, rb, t); }
+float ell(vec3 p, vec3 r){ float k0 = length(p / r), k1 = length(p / (r * r)); return k0 * (k0 - 1.) / k1; }
+vec2 U(vec2 a, vec2 b){ return a.x < b.x ? a : b; }
+// cloth bunches across a limb near its joint
+float fold(vec3 p, vec3 a, vec3 b, float t, float at, float w){ vec3 d = normalize(b - a); float s = dot(p - a, d); vec3 r = p - a - d * s; float n = vn(vec3(s * 44., r.xz * 11. + r.y * 9.)) * .7 + vn(vec3(s * 90. + 7., r.zy * 15.)) * .3; return (n - .5) * exp(-pow((t - at) / w, 2.)); }
+float hand(vec3 w, int i){
+  vec3 h = (w - wr[i]) * H[i]; float s = i == 0 ? 1. : -1.; h.x *= s; float t;
+  float d = box(h - vec3(.000, .044, 0.), vec3(.037 + h.y * .04, .043, .0125), .012);
+  d = smin(d, ell(h - vec3(.024, .030, .008), vec3(.017, .031, .014)), .014);          // thenar pad
+  d = smin(d, ell(h - vec3(-.024, .034, .006), vec3(.013, .034, .012)), .012);
+  d = smin(d, cap(h, vec3(0., -.03, 0.), vec3(0., .02, 0.), .024, .027, t), .02);
+  for (int f = 0; f < 4; f++) {
+    float k = float(f), x = -.0295 + k * .0197, L = f == 0 ? .056 : f == 1 ? .074 : f == 2 ? .080 : .072, r = f == 0 ? .0083 : .0095;
+    float sp = (k - 1.5) * spread[i].x + (f == 0 ? -.5 * spread[i].x : 0.); vec3 a = vec3(x, .084 - .004 * abs(k - 2.), 0.); float th = curl[i].x * (1. + .12 * (1.5 - k));
+    for (int j = 0; j < 3; j++) { float l = L * (j == 0 ? .46 : j == 1 ? .30 : .24); float an_ = th * (j == 0 ? .8 : j == 1 ? 1.95 : 2.75); vec3 b = a + l * vec3(sin(sp) * cos(an_), cos(an_) * cos(sp), sin(an_)); float q = cap(h, a, b, r, r * .94, t); q += .0011 * smoothstep(.12, 0., t) * step(.5, float(j)); d = smin(d, q, j == 0 ? .008 : .003); a = b; r *= .94; }
+  }
+  vec3 a = vec3(.030, .018, .004); float tc = curl[i].y;
+  vec3 b = a + .040 * normalize(vec3(.85 - tc * .55, .62, .28 + tc * .8)); vec3 e = b + .034 * normalize(vec3(.55 - tc * 1.1, .86, .18 + tc * .9)), g = e + .024 * normalize(vec3(.36 - tc * 1.3, .95, .05 + tc * .5));
+  d = smin(d, cap(h, a, b, .0155, .0125, t), .014); d = smin(d, cap(h, b, e, .0122, .0108, t), .004); d = smin(d, cap(h, e, g, .0108, .0082, t), .004);
+  return d;
+}
+vec2 map(vec3 p){
+  vec2 r = vec2(1e3, 0.); float t;
+  // ---- jacket, in chest space
+  vec3 q = (p - C) * Cm; float y = q.y, ax = abs(q.x);
+  float rx = mix(.212, .170, smoothstep(-.26, -.01, y)); rx = mix(rx, .208, smoothstep(.0, .27, y)); rx = mix(rx, .165, smoothstep(.33, .47, y));
+  float rz = mix(.142, .112, smoothstep(-.26, -.02, y)); rz = mix(rz, .132, smoothstep(.02, .25, y)); rz = mix(rz, .080, smoothstep(.30, .48, y));
+  float body = (length(q.xz / vec2(rx, rz)) - 1.) * min(rx, rz) * .92;
+  body = smax(body, (y + .42 * ax - .492) * .92, .03);
+  float fr = smoothstep(-.01, .05, q.z);
+  float pull = atan(y + .004, ax + .01); float wr_ = (sin(pull * 11. + 3. * vn(q * 14.)) * exp(-length(q.xy) * 9.) * smoothstep(.0, .07, length(q.xy)) * .0036 + (vn(q * vec3(9., 17., 9.) + 4.) - .5) * .009 + (vn(vec3(q.x * 26. + q.y * 21., q.y * 7., q.z * 9.)) - .5) * .004 * smoothstep(.3, .1, y)) ;
+  float jk = body - wr_ * fr;
+  float v = .010 + .086 * pow(clamp(y / .47, 0., 1.), .92);
+  float lw = y < .315 ? mix(.012, .080, clamp(y / .315, 0., 1.)) : mix(.060, .036, clamp((y - .33) / .12, 0., 1.)); lw *= 1. - .55 * smoothstep(.010, .0, abs(y - .322 - (ax - v) * .30)) * step(v + .018, ax);
+  float lap = max(max(jk - .0085, max(ax - v - lw, v - ax) * .8), max(-y * .9, (.02 - q.z)));
+  float slit = y < 0. ? smoothstep(.0045, .0, abs(q.x - .013 - .5 * max(-y - .10, 0.) * sign(q.x - .013))) * fr : 0.;
+  float open = y > 0. ? v - ax : (-y - .125) * .55 - abs(q.x - .013); open = max(open, -.05);
+  float js = max(jk, min(open, q.z + .0) * .85);
+  js = max(js + slit * .005, -y - .255);
+  vec3 pk = vec3(ax - .118, y + .098 + .07 * (ax - .118), 0.); float flap = max(jk - .0060, max(abs(pk.x) - .052, abs(pk.y) - .021)); flap = max(flap, .02 - q.z);
+  vec2 bp = vec2(q.x - .102, y - .262 - .10 * (q.x - .102)); float welt = max(jk - .0055, max(abs(bp.x) - .040, abs(bp.y) - .0085)); welt = max(welt, .02 - q.z);
+  float ps = max(jk - .0040, max(abs(bp.x) - .034, bp.y - .030 + .55 * abs(fract(bp.x * 24. + .1) - .5) * .05)); ps = max(max(ps, -bp.y), .02 - q.z);
+  float jac = shirtOnly > .5 ? max(jk, -y - .30) : min(js, min(lap, min(flap, welt)));
+  // ---- sleeves
+  float slv = 1e3, cuff = 1e3; vec2 hands = vec2(1e3, 4.);
+  for (int i = 0; i < 2; i++) {
+    float t1, t2; vec3 dir = normalize(wr[i] - el[i]), ce = wr[i] - dir * .034;
+    float a = cap(p, sh[i], el[i], .066, .054, t1), b = cap(p, el[i], ce, .054, .043, t2);
+    a -= .013 * fold(p, sh[i], el[i], t1, 1., .30) + .006 * fold(p, sh[i], el[i], t1, .1, .35); b -= .013 * fold(p, el[i], ce, t2, .02, .30) + .008 * fold(p, el[i], ce, t2, .8, .35);
+    b = max(b, dot(p - ce, dir));
+    slv = min(slv, smin(a, b, .02)); float tt;
+    float cf = cap(p, ce - dir * .03, wr[i] - dir * .004, .0355, .0345, tt); cf = max(cf, dot(p - wr[i] + dir * .010, dir)); cuff = min(cuff, cf);
+    float bd = length(p - wr[i]) - .20; hands.x = min(hands.x, bd > .05 ? bd : hand(p, i));
+  }
+  jac = smin(jac, slv, .050); if (shirtOnly > .5) ps = 1e3;
+  r = U(r, vec2(jac, shirtOnly > .5 ? 2. : 1.)); r = U(r, vec2(ps, 8.)); r = U(r, vec2(cuff, 2.)); r = U(r, hands);
+  // ---- shirt, collar, tie, neck
+  float front = max(body + .012 - .003 * (vn(q * vec3(30., 12., 9.)) - .5), -y - .02); r = U(r, vec2(front, 2.));
+  float nk = length(q.xz - vec2(0., .004)) - .056; r = U(r, vec2(max(nk, abs(y - .50) - .10), 4.));
+  float co = max(length(q.xz - vec2(0., .006)) - mix(.076, .061, smoothstep(.42, .52, y)), abs(y - .468) - .046); co = max(co, -(max(ax - .004 - .55 * max(.500 - y, 0.), .015 - q.z))*1. - .0 > 0. && y > .47 ? .004 : -1.); r = U(r, vec2(co, 2.));
+  float fl = max(abs((q.z - .090 + .55 * (y - .44)) ) - .005, max(abs(ax - .030 - .25 * (.50 - y)) - .024, abs(y - .452 + .5 * (ax - .03)) - .027)); r = U(r, vec2(fl * .8, 2.));
+  float tw = mix(.036, .019, clamp(y / .40, 0., 1.)); float tie = max(max(body + .001 - .006 * smoothstep(tw, 0., ax) - .012 * shirtOnly, ax - tw), max(y - .425, -y - .05)); tie = max(tie, -q.z);
+  float kt = box(q - vec3(0., .432, .092 - .18 * (y - .432)), vec3(.0155 + .20 * (y - .432), .021, .012), .008); tie = min(tie, kt); r = U(r, vec2(tie, 3.));
+  float bt = min(length((q - vec3(.012, .000, 0.)).xy), length((q - vec3(.020, -.105, 0.)).xy)) - .0085; bt = max(max(bt, jk - .0075), -q.z); if (shirtOnly < .5) r = U(r, vec2(bt, 7.));
+  // ---- trousers + shoes
+  vec3 g = (p - P) * Pm; float tr = ell(g, vec3(.163, .135, .118));
+  for (int i = 0; i < 2; i++) {
+    float t1, t2; vec3 dn = normalize(an[i] - kn[i]);
+    float a = cap(p, hp[i], kn[i], .096, .070, t1), b = cap(p, kn[i], an[i], .070, .060, t2);
+    a -= .013 * fold(p, hp[i], kn[i], t1, 1., .25) + .010 * fold(p, hp[i], kn[i], t1, .05, .3); b -= .012 * fold(p, kn[i], an[i], t2, .0, .25) + .016 * fold(p, kn[i], an[i], t2, 1., .22);
+    vec3 fz = Ft[i][2]; vec3 rel = p - mix(kn[i], an[i], t2); b -= .006 * smoothstep(.010, 0., abs(dot(rel, Ft[i][0]))) * step(0., dot(rel, fz));
+    b = max(b, dot(p - an[i], dn) - .012); tr = smin(tr, smin(a, b, .03), .045);
+    vec3 s = (p - an[i]) * Ft[i]; float sd = smin(ell(s - vec3(0., -.040, .058), vec3(.043, .036, .112)), ell(s - vec3(0., -.022, -.008), vec3(.040, .052, .055)), .03); sd = max(sd, -s.y - .066); sd = min(sd, box(s - vec3(0., -.068, .046), vec3(.036, .007, .100), .006)); r = U(r, vec2(sd, 6.));
+  }
+  r = U(r, vec2(tr, 5.));
+  return r;
+}
+vec3 nrm(vec3 p){ vec2 e = vec2(.0009, -.0009); return normalize(e.xyy * map(p + e.xyy).x + e.yyx * map(p + e.yyx).x + e.yxy * map(p + e.yxy).x + e.xxx * map(p + e.xxx).x); }
+float shadow(vec3 p, vec3 l){ float s = 1., t = .015; for (int i = 0; i < 22; i++) { float d = map(p + l * t).x; s = min(s, 11. * d / t); t += clamp(d, .010, .09); if (s < .02 || t > .9) break; } return clamp(s, 0., 1.); }
+void main(){
+  vec2 uv = ((gl_FragCoord.xy + off) * 2. - res) / res.y; vec3 f = normalize(ta - ro), x = normalize(cross(f, vec3(0., 1., 0.))), y = cross(x, f);
+  vec3 rd = normalize(uv.x * x * tan(fov) + uv.y * y * tan(fov) + f); float t = length(ta - ro) - 1.35; vec2 m = vec2(1., 0.); bool hit = false;
+  for (int i = 0; i < 130; i++) { m = map(ro + rd * t); if (m.x < .0006) { hit = true; break; } t += m.x * .74; if (t > length(ta - ro) + 1.5) break; }
+  if (!hit) { O = vec4(0.); return; }
+  vec3 p = ro + rd * t, n = nrm(p), L = normalize(-.62 * x + .62 * y - .60 * f), R = normalize(.95 * x + .30 * y + .35 * f);
+  float ao = 0., sc = 1.; for (int i = 1; i < 6; i++) { float h = .013 * float(i * i) * .6; ao += (h - map(p + n * h).x) * sc; sc *= .62; } ao = clamp(1. - 5.2 * ao, 0., 1.);
+  int id = int(m.y + .5); float al = id == 1 ? .105 : id == 2 ? .60 : id == 3 ? .035 : id == 4 ? .50 : id == 5 ? .085 : id == 6 ? .03 : id == 7 ? .05 : .9;
+  vec3 q = (p - C) * Cm;
+  if (id == 1 || id == 5) al *= .80 + .4 * vn(p * 420.) + .10 * sin(q.x * 900.) ; if (id == 3) al *= 1. + 2.2 * step(.55, fract((q.y + q.x * .9) * 26.));
+  if (id == 4) { // palm creases and skin
+    vec3 h = (p - wr[1]) * H[1]; h.x *= -1.; float g = step(.004, h.z) * step(h.y, .090) * step(.0, h.y); vec2 e = h.xy;
+    float c1 = abs(length(e - vec2(.040, .022)) - .036), c2 = abs(e.y - .056 - .35 * e.x - 5. * e.x * e.x), c3 = abs(e.y - .072 + .30 * e.x - 7. * e.x * e.x);
+    float cr = smoothstep(.0013, 0., c1) * step(.012, e.y) + smoothstep(.0012, 0., c2) * step(-.028, e.x) * step(e.x, .030) + smoothstep(.0012, 0., c3) * step(-.034, e.x) * step(e.x, .016);
+    al *= (1. - .55 * clamp(cr, 0., 1.) * g) * (.86 + .28 * vn(p * 260.)) * (.9 + .2 * vn(p * 60.)); }
+  float k = max(dot(n, L), 0.) * shadow(p + n * .003, L), rim = pow(max(dot(n, R), 0.), 1.4), fil = .5 + .5 * n.y; float nv = max(dot(n, -rd), 0.);
+  float sp = pow(max(dot(n, normalize(L - rd)), 0.), id == 6 ? 60. : id == 3 ? 24. : 12.) * (id == 6 ? 1.1 : id == 3 ? .30 : id == 7 ? .8 : .05);
+  float c = al * (1.55 * k + ao * (.03 + .09 * fil) + .55 * rim * ao) + sp * k + .09 * pow(1. - nv, 3.) * ao;
+  O = vec4(vec3(pow(clamp(c * 1.12, 0., 1.), 1. / 2.2)), 1.);
+}`;
+const gl = document.getElementById('c').getContext('webgl2', {preserveDrawingBuffer: true, premultipliedAlpha: false});
+const mk = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
+const pr = gl.createProgram(); gl.attachShader(pr, mk(gl.VERTEX_SHADER, '#version 300 es\nvoid main(){ vec2 p = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1.; gl_Position = vec4(p, 0., 1.); }')); gl.attachShader(pr, mk(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr)); gl.useProgram(pr);
+const u = (n) => gl.getUniformLocation(pr, n);
+const add = (a, b, k = 1) => a.map((v, i) => v + b[i] * k), sub = (a, b) => a.map((v, i) => v - b[i]), dot = (a, b) => a.reduce((s, v, i) => s + v * b[i], 0), nor = (a) => { const l = Math.hypot(...a); return a.map((v) => v / l); }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+/** columns x,y,z from yaw (y), pitch (x), roll (z) in degrees */
+const rot = (yaw = 0, pitch = 0, roll = 0) => { const [a, b, c] = [yaw, pitch, roll].map((d) => (d * Math.PI) / 180); const X = [1, 0, 0], Y = [0, 1, 0], Z = [0, 0, 1]; const f = ([x, y, z]) => { [x, y] = [x * Math.cos(c) - y * Math.sin(c), x * Math.sin(c) + y * Math.cos(c)]; [y, z] = [y * Math.cos(b) - z * Math.sin(b), y * Math.sin(b) + z * Math.cos(b)]; return [x * Math.cos(a) + z * Math.sin(a), y, -x * Math.sin(a) + z * Math.cos(a)]; }; return [f(X), f(Y), f(Z)]; };
+const app = (m, p) => [0, 1, 2].map((i) => m[0][i] * p[0] + m[1][i] * p[1] + m[2][i] * p[2]);
+/** Pose → joints. Limb directions are in world space; index 0 = viewer's left arm. */
+window.shoot = (o) => {
+  const {w, h, ss = 2} = o; const cv = gl.canvas; cv.width = w; cv.height = h; gl.viewport(0, 0, w, h);
+  const Cm = rot(...(o.chest || [])), Pm = rot(...(o.pelvis || [])); const P = o.at || [0, 0, 0]; const C = add(P, add(app(Pm, [0, 0.06, 0]), app(Cm, [0, 0.12, 0])));
+  const S = [-1, 1]; const sh = S.map((s) => add(C, app(Cm, [s * 0.176, 0.338, -0.005]))); const el = sh.map((p, i) => add(p, nor(o.upper[i]), 0.285)); const wr = el.map((p, i) => add(p, nor(o.fore[i]), 0.275));
+  const hp = S.map((s) => add(P, app(Pm, [s * 0.082, -0.05, 0]))); const kn = hp.map((p, i) => add(p, nor((o.thigh || [[-0.1, -1, 0.04], [0.1, -1, 0.04]])[i]), 0.43)); const an = kn.map((p, i) => add(p, nor((o.shin || [[-0.04, -1, -0.03], [0.04, -1, -0.03]])[i]), 0.42));
+  const H = (o.hand || [[], []]).map((a, i) => { const y = nor(a[0] || o.fore[i]); let z = a[1] || [0, 0, 1]; z = nor(sub(z, y.map((v) => v * dot(z, y)))); return [cross(y, z), y, z]; });
+  const Ft = (o.foot || [[-18, 0, 0], [18, 0, 0]]).map((a) => rot(...a));
+  const v3 = (n, a) => gl.uniform3fv(u(n), a.flat()), m3 = (n, a) => gl.uniformMatrix3fv(u(n), false, a.flat(2));
+  v3('C', C); v3('P', P); v3('sh', sh); v3('el', el); v3('wr', wr); v3('hp', hp); v3('kn', kn); v3('an', an); m3('Cm', Cm); m3('Pm', Pm); m3('H', H); m3('Ft', Ft);
+  gl.uniform2fv(u('curl'), (o.curl || [[0.25, 0.2], [0.25, 0.2]]).flat()); gl.uniform2fv(u('spread'), (o.spread || [[0.1, 0], [0.1, 0]]).flat());
+  const ta = o.aimHand === undefined ? o.ta : add(wr[o.aimHand], o.ta), ro = add(ta, rot(...(o.cam || [0, 0]))[2], 6), fov = Math.atan(o.half / 6); v3('ro', ro); v3('ta', ta); gl.uniform1f(u('fov'), fov); gl.uniform1f(u('shirtOnly'), o.shirtOnly ? 1 : 0); gl.uniform2f(u('res'), w, h); gl.uniform2f(u('off'), 0, 0);
+  gl.enable(gl.SCISSOR_TEST); for (let y = 0; y < h; y += 128) { gl.scissor(0, y, w, 128); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.finish(); }
+  const f = nor(sub(ta, ro)), X = nor(cross(f, [0, 1, 0])), Y = cross(X, f); const px = (p) => { const d = sub(p, ro), z = dot(d, f) * Math.tan(fov); return [0.5 + (dot(d, X) / z) * 0.5 * (h / w), 0.5 - (dot(d, Y) / z) * 0.5]; };
+  return {url: cv.toDataURL('image/png'), neck: px(add(C, app(Cm, [0, 0.60, 0.02]))), hands: wr.map((p, i) => px(add(p, H[i][1], 0.07))), chest: px(add(C, app(Cm, [0, 0.2, 0.1])))};
+};
+</script>

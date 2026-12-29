@@ -1,4 +1,4 @@
-// One cue sheet for the 30 s brand film. The picture (film.ts) and the score
+// One cue sheet for the 30 s brand film. The picture (shots.ts) and the score
 // (scripts/film-audio.ts) both read it, so every cut lands on its hit.
 // 120 BPM: 1 beat = 0.5 s = 30 frames, 1 bar = 2 s, 15 bars.
 

@@ -31,9 +31,9 @@ import {
   type ShaderMaterialParameters,
   type Texture,
 } from 'three';
-import {FILM_HEIGHT as H, FILM_WIDTH as W} from './cues';
+import {FILM_HEIGHT as H, FILM_WIDTH} from './cues';
 
-const premul: ShaderMaterialParameters = {
+export const premul: ShaderMaterialParameters = {
   transparent: true,
   blending: CustomBlending,
   blendEquation: AddEquation,
@@ -314,7 +314,7 @@ void main(){ float r = length(gl_PointCoord - .5) * 2.; float a = smoothstep(1.,
 
 // -------------------------------------------------------------------- post
 const quadVert = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`;
-const pass = (frag: string, uniforms: Record<string, IUniform>, p: ShaderMaterialParameters = {}) =>
+export const pass = (frag: string, uniforms: Record<string, IUniform>, p: ShaderMaterialParameters = {}) =>
   new ShaderMaterial({uniforms, vertexShader: quadVert, fragmentShader: `varying vec2 vUv;\n${frag}`, depthTest: false, depthWrite: false, ...p});
 
 export type Look = {
@@ -344,7 +344,8 @@ export type Shot = {
 
 const MIPS = 6;
 
-export const createStage = (canvas: HTMLCanvasElement) => {
+/** `finish` is an optional last pass over the graded picture (display-space, reads `src`) */
+export const createStage = (canvas: HTMLCanvasElement, W = FILM_WIDTH, finish?: ShaderMaterial) => {
   const renderer = new WebGLRenderer({canvas, antialias: false, alpha: false, preserveDrawingBuffer: true, powerPreference: 'high-performance'});
   renderer.setPixelRatio(1);
   renderer.setSize(W, H, false);
@@ -357,6 +358,7 @@ export const createStage = (canvas: HTMLCanvasElement) => {
   const acc = rt(W, H);
   const mips = Array.from({length: MIPS}, (_, i) => rt(W >> (i + 1), H >> (i + 1)));
   const ups = mips.map((m) => rt(m.width, m.height));
+  const graded = finish && rt(W, H);
   const streakA = rt(W >> 3, H >> 3);
   const streakB = rt(W >> 3, H >> 3);
 
@@ -522,7 +524,11 @@ export const createStage = (canvas: HTMLCanvasElement) => {
     g.glowR.value = L.glow.r;
     g.glowP.value.set(L.glow.x, L.glow.y);
     g.glowC.value.set(...L.glow.rgb);
-    run(grade, null);
+    run(grade, graded ?? null);
+    if (finish) {
+      finish.uniforms.src.value = graded!.texture;
+      run(finish, null);
+    }
   };
   return {renderer, render};
 };

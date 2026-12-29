@@ -139,5 +139,21 @@ npm run verify:film    # frame count, codec, loudness, unintended black, cuts on
 - **Picture:** `src/film/` is hand-written WebGL on three.js. Each frame averages up to 18 sub-frames with jittered shutter time, lens position and sub-pixel offset, so motion blur, depth of field and anti-aliasing are real rather than faked.
 - **Score:** `scripts/film-audio.ts` synthesises all music and sound design in code (120 BPM, −14 LUFS). There are no samples, so there is nothing to license.
 - **Sync:** `src/film/cues.ts` is the single cue sheet for both.
-- **Facts on screen** come from projectreal.gg, checked 2026-12-29: "Run every script.", under 5 s injection, 355k+ trusted users, free with a 24-hour key every 23 hours via ad-steps, Windows. If the site changes, update `cues.ts` and the copy in `film.ts`.
+- **Facts on screen** come from projectreal.gg, checked 2026-12-29: "Run every script.", under 5 s injection, 355k+ trusted users, free with a 24-hour key every 23 hours via ad-steps, Windows. If the site changes, update `cues.ts` and the copy in `shots.ts`.
 - **Editor window** is a vector redraw of the official screenshot (`src/film/editor.ts`) so it stays sharp in close-up, and is labelled "Screen simulated." on screen.
+# Chaos edit (19 s, 1080×1080)
+
+A square collage edit cut to a supplied song: a calm man with a logo for a head keeps his composure while eleven things blow up around him. Every cut, crack and explosion sits on the song's beat grid (`src/chaos/cues.ts`), and the score reads the same sheet.
+
+```bash
+cp your-song.m4a public/audio/chaos-song.m4a   # not in the repo: it is someone else's recording
+npm run render:chaos                           # score, then out/Chaos_Edit_19s.mp4
+npm run verify:chaos
+```
+
+- `src/chaos/shots.ts` holds the shots, `kit.ts` the breakable objects and print finish, `art.ts` the drawn props and type.
+- `scripts/chaos-audio.ts` keeps the song on top (its low end filtered out) and adds 808s, double kick, down-tuned guitars, growls and synced impacts in the song's key, tuning and tempo. For another song, re-measure `BEAT`, the first downbeat, the `ROOT`, `GTR` and `LEAD` note tables, and `TUNE`.
+- `public/chaos/` is all made here: explosions from `scripts/chaos/blast.cpp` (a small smoke-and-fire simulation), the suited figures from `scripts/chaos/figures.html`, printed by `print.py`.
+- Contains bright flashes. `verify:chaos` checks for at most three per second on the frame average; that is not a broadcast Harding test.
+- The logos belong to OpenAI and Anthropic, and the song to its owner. The rendered MP4 and score are git-ignored for that reason.
+
