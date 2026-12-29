@@ -4,7 +4,7 @@ import {spawnSync} from 'node:child_process';
 import path from 'node:path';
 import {ROOT} from './render-core';
 import {FPS} from '../src/config';
-import {CHAOS_FRAMES, CHAOS_SIZE, CUT, HITS} from '../src/chaos/cues';
+import {CHAOS_FRAMES, CHAOS_SIZE, CUT, HITS, beat} from '../src/chaos/cues';
 
 const file = path.resolve(process.argv[2] ?? path.join(ROOT, 'out', 'Chaos_Edit_19s.mp4'));
 const run = (cmd: string, args: string[]) => {
@@ -13,7 +13,7 @@ const run = (cmd: string, args: string[]) => {
   return r;
 };
 
-// every cut is on a beat and every cut is also a hit
+// the plan: every cut is on a beat and every cut is also a hit
 for (const [name, n] of Object.entries(CUT)) {
   assert.ok(Number.isInteger(n), `${name} is off the beat`);
   assert.ok(n === 24 || HITS.some(([h]) => h === n), `nothing hits on the cut to ${name}`); // 24 is the drop into silence
@@ -28,11 +28,21 @@ assert.ok(a && a.codec_name === 'aac' && a.channels === 2, 'stereo AAC score');
 assert.ok(Math.abs(Number(probe.format.duration) - CHAOS_FRAMES / FPS) < 0.06, `duration ${probe.format.duration}`);
 
 // one decode pass: errors, loudness, brightness of every frame
-const {stderr, stdout} = run('ffmpeg', ['-hide_banner', '-nostats', '-i', file, '-vf', 'scale=270:-2,signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=-', '-af', 'ebur128=peak=true:framelog=quiet', '-f', 'null', '-']);
+const {stderr, stdout} = run('ffmpeg', ['-hide_banner', '-nostats', '-i', file, '-vf', 'scale=270:-2,signalstats,scdet=t=100,metadata=print:file=-', '-af', 'ebur128=peak=true:framelog=quiet', '-f', 'null', '-']);
 const lufs = Number(/I:\s+(-?[\d.]+) LUFS/.exec(stderr.slice(stderr.lastIndexOf('Integrated loudness')))?.[1]);
 const peak = Number(/Peak:\s+(-?[\d.]+) dBFS/.exec(stderr)?.[1]);
 assert.ok(lufs > -10.5 && lufs < -7, `loudness ${lufs} LUFS`);
 assert.ok(peak <= 0, `true peak ${peak} dBFS`);
+
+// the file: the picture really changes on those frames (catches a drifting join)
+const change = [...stdout.matchAll(/scd\.mafd=([\d.]+)/g)].map((m) => Number(m[1]));
+assert.equal(change.length, CHAOS_FRAMES);
+// the other cuts have a camera dive or photocopy frames right beside them, so they are not a single clean peak
+for (const name of ['logo', 'fall', 'ruins', 'portrait', 'finale'] as const) {
+  const f = Math.ceil(beat(CUT[name]) * FPS - 1e-4);
+  const near = change.slice(f - 5, f + 6);
+  assert.equal(near.indexOf(Math.max(...near)), 5, `the cut to ${name} is not on frame ${f}: ${near.map((x) => x.toFixed(0)).join(' ')}`);
+}
 
 const luma = [...stdout.matchAll(/YAVG=([\d.]+)/g)].map((m) => Math.max(0, (Number(m[1]) - 16) / 219) ** 2.2);
 assert.equal(luma.length, CHAOS_FRAMES);

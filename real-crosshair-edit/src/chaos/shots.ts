@@ -22,7 +22,7 @@ const CAPTIONS: Array<[number, number, string]> = [
   [16.3, 17.95, 'PICK ON SOMEONE YOUR OWN SIZE.'], [18.25, 19.85, 'HE DID NOT.'], [24.4, 26.8, 'HE WARNED US.'], [28.2, 28.95, 'ONE LAST THING.'],
 ];
 /** 1-bit photocopy frames: [from, to, inverted] in beats */
-const BITS: Array<[number, number, number]> = [[5.92, 6.05, 1], [6.05, 6.15, 0], [9.86, 9.97, 1], [15.93, 16.05, 1], [19.93, 20.05, 0], [27, 27.09, 1], [30.93, 31, 0]];
+const BITS: Array<[number, number, number]> = [[5.92, 6.05, 1], [6.05, 6.15, 0], [9.86, 9.97, 1], [15.93, 16.05, 1], [19.93, 20.05, 0], [26.9, 27, 0], [30.93, 31, 0]];
 
 /** strongest recent hit */
 const env = (t: number, rate = 8, min = 0) => HITS.reduce((m, [n, s]) => (s >= min ? Math.max(m, s * hit(t, beat(n), rate)) : m), 0);
@@ -278,7 +278,7 @@ export const createChaos = async (canvas: HTMLCanvasElement, resolve: (src: stri
     const sp = sparks(520, 34, {speed: 9, size: 0.009});
     sp.position.set(0, 0.3, -1);
     const sp2 = sparks(260, 35, {speed: 6, size: 0.01, white: 0.6});
-    sp2.position.set(0.3, 0.2, ZL);
+    sp2.position.set(0.3, 0.2, ZL - 1.6); // well behind the glass: sparks at the lens strobe
     scene.add(wheel, hero.g, ...fire, sp, sp2, back, mark, ...cards.map((c) => c.g), ...sides.map((r) => r.g));
     const b = beat(11);
     return (t: number): Shot => {
@@ -286,10 +286,11 @@ export const createChaos = async (canvas: HTMLCanvasElement, resolve: (src: stri
       const T = t - b;
       const inLogo = L < 0;
       const gap = 0.55 * seg(t, beat(9), beat(9) + 0.04) + 0.8 * seg(t, beat(9.5), beat(9.5) + 0.04);
-      mark.set({T: L, gap});
+      const dim = 1 - 0.62 * seg(L, 0, 0.1); // white shards this close to the lens would strobe
+      mark.set({T: L, gap, gain: dim});
       mark.rotation.z = 0.5 - (t - beat(8)) * 0.42;
       mark.scale.setScalar(1 + 0.05 * env(t, 9));
-      back.set({T: L - 0.02, gap: gap * 0.5});
+      back.set({T: L - 0.02, gap: gap * 0.5, gain: dim});
       for (const c of cards) {
         c.body.set({T: L});
         c.fans.forEach((f) => (f.set({T: L}), (f.rotation.z = (t - beat(8)) ** 2 * 26)));
@@ -312,7 +313,7 @@ export const createChaos = async (canvas: HTMLCanvasElement, resolve: (src: stri
       const dive = seg(t, beat(10), beat(10.7), easeOutExpo);
       const z = inLogo ? ZL + lerp(3.1, 2.5, seg(t, beat(8), beat(10))) - 0.16 * env(t, 8) : lerp(ZL + 2.5, 2.55, dive) - 0.25 * seg(t, beat(10.7), beat(12));
       const f = aim(t, [0, inLogo ? 0 : 0.18, z], [0, inLogo ? -0.02 : 0.16, 0], 38, inLogo ? 0.05 : 0.03 * Math.sin(t * 2.4), 1.1);
-      return {scene, camera: cam, samples: (L > -0.02 && L < 0.4) || (T > 0 && T < 0.3) ? 11 : 6, lens: inLogo ? 0 : 0.013, focus: inLogo ? 1 : f, look: look({glow: {x: 0.5, y: 0.55, r: 0.6, rgb: [0.02 + 0.35 * hit(t, b, 2.6), 0.02 + 0.08 * hit(t, b, 2.6), 0.022], haze: 0.7}, hit: 0.7 * env(t, 10), flash: 0.4 * hit(t, beat(10), 14) + 0.45 * hit(t, b, 15), exposure: inLogo ? 0.8 : 1})};
+      return {scene, camera: cam, samples: (L > -0.02 && L < 0.4) || (T > 0 && T < 0.3) ? 11 : 6, lens: inLogo ? 0 : 0.013, focus: inLogo ? 1 : f, look: look({glow: {x: 0.5, y: 0.55, r: 0.6, rgb: [0.02 + 0.35 * hit(t, b, 2.6), 0.02 + 0.08 * hit(t, b, 2.6), 0.022], haze: 0.7}, hit: 0.7 * env(t, 10), flash: 0.2 * hit(t, beat(10), 14) + 0.45 * hit(t, b, 15), exposure: inLogo ? 0.8 : lerp(0.6, 1, seg(L, 0.18, 0.5))})};
     };
   })();
   /** where the danger dial stops turning when it bursts */
