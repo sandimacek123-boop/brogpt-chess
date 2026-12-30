@@ -12,6 +12,8 @@ $PY score.py /usr/share/sounds/sf2/FluidR3_GM.sf2 "$B/vo" "$B/mix.wav"
 $PY film.py render "$B/seg"     # resumable; delete seg/ after editing film.py
 $PY captions.py "$B/vo" out/cicada-3301.srt
 for f in "$B"/seg/*.mp4; do echo "file '$f'"; done > "$B/list.txt"
-ffmpeg -y -loglevel error -f concat -safe 0 -i "$B/list.txt" -i "$B/mix.wav" -i out/cicada-3301.srt -map 0:v -map 1:a -map 2:s \
-  -c:v libx264 -preset slow -crf 19 -maxrate 14M -bufsize 28M -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 \
+# two passes at 5.2 Mb/s keep the grain and stay under GitHub's 100 MB file limit
+V=(-c:v libx264 -preset slow -b:v 5200k -maxrate 14M -bufsize 28M -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -passlogfile "$B/x264")
+ffmpeg -y -loglevel error -f concat -safe 0 -i "$B/list.txt" "${V[@]}" -pass 1 -an -f null -
+ffmpeg -y -loglevel error -f concat -safe 0 -i "$B/list.txt" -i "$B/mix.wav" -i out/cicada-3301.srt -map 0:v -map 1:a -map 2:s "${V[@]}" -pass 2 \
   -c:a aac -b:a 256k -c:s mov_text -metadata:s:s:0 language=eng -movflags +faststart out/CICADA_3301.mp4

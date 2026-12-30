@@ -117,9 +117,9 @@ def wing(scale, n_vein, n_mem):
     y = .10*np.sin(q[:, 0]*1.5) - .10*(q[:, 1]+.2)**2 + .003*np.sin(q[:, 0]*22)*np.sin(q[:, 1]*26)
     return np.column_stack([q[:, 0], y, q[:, 1]]).astype("f4")*scale, k
 
-def build_cicada():
+def build_cicada(n=620000, u0=-1.06, rng=rng):
     z = np.array([-1.06,-1.0,-.85,-.5,-.1,.15,.4,.60,.70,.78,.90,.98,1.02]); w = np.array([.0,.05,.14,.27,.34,.36,.385,.375,.31,.315,.27,.15,.0])
-    n = 620000; u = rng.random(n)*2.08 - 1.06; a = rng.random(n)*2*np.pi; r = np.interp(u, z, w); sl = np.interp(u+.02, z, w) - np.interp(u-.02, z, w)
+    u = rng.random(n)*(1.02-u0) + u0; a = rng.random(n)*2*np.pi; r = np.interp(u, z, w); sl = np.interp(u+.02, z, w) - np.interp(u-.02, z, w)
     keep = rng.random(n) < r/.39; u, a, r, sl = u[keep], a[keep], r[keep], sl[keep]
     rings = np.where(u < .02, np.abs(np.sin((u+1.06)*np.pi*8.2))**.35, 1.)
     P = np.column_stack([r*np.cos(a), r*np.sin(a)*.80, u]); P *= np.column_stack([.93+.07*rings]*2 + [np.ones(len(u))])
@@ -148,8 +148,9 @@ def cicada(eye, open_, flap, key=v3(.3, .9, .45), glow=1., eyeglow=1., mem=1.):
         k = .10 + .8*np.clip((N*key).sum(1), 0, 1) + spec*2.5*np.clip((N*hv).sum(1), 0, 1)**24 + 1.3*np.clip(1-np.abs(nv), 0, 1)**4
         return base*k*np.where(nv > -.05, 1., .02)
     b = lit(CIC["P"], CIC["N"], CIC["tex"]); hot = np.clip(b/4, 0, 1)[:, None]
-    o.append((CIC["P"], (tint(GOLD, b)*(1-.4*hot) + .4*hot*tint([1, .8, .5], b))*1.6*glow, 1))
-    e = lit(CIC["eyes"], CIC["eN"], np.full(len(CIC["eyes"]), 1.), 6.); o.append((CIC["eyes"], tint([1., .09, .02], e)*2.6*eyeglow + tint([1., .5, .2], e**2)*.10*eyeglow))
+    c = (tint(GOLD, b)*(1-.4*hot) + .4*hot*tint([1, .8, .5], b))*1.6*glow; head = CIC["P"][:, 2] > .72
+    o += [(CIC["P"][~head], c[~head], 1), (CIC["P"][head], c[head], 1)]      # head second, so it hides the thorax behind it
+    e = lit(CIC["eyes"], CIC["eN"], np.full(len(CIC["eyes"]), 1.), 6.); o.append((CIC["eyes"], tint([1., .09, .02], e)*2.6*eyeglow + tint([1., .5, .2], e**2)*.10*eyeglow, .6))
     o.append((CIC["oc"], tint([1., .25, .05], np.full(len(CIC["oc"]), 1.6))*eyeglow)); o.append((CIC["legs"], tint(GOLD, np.full(len(CIC["legs"]), .9))*glow))
     for (Q, vein), hinge, s0, s1, d0 in ((CIC["fw"], (.30, .16, .42), 1.32, -.10, 1.), (CIC["hw"], (.29, .13, .16), 1.36, .42, .8)):
         a = s0 + (s1-s0)*open_; dih = (-.55*(1-open_) + .16*open_ + flap*d0)
@@ -269,7 +270,7 @@ def s_globe(t):
         return camera(sph(la, lo, 1.55 + 1.5*ss(43, 51, t) + 1.3*ss(57, 65, t)) + drift(t, .02), v3(0, 0, 0) + v3(0, .04, 0), 44, -.12+.1*ss(43, 60, t))
     c = cam(t)[1]; e = c/np.linalg.norm(c); vis = lambda P: np.where(P@e > 1/np.linalg.norm(c)-.02, 1., .05); sun = sph(20, np.degrees(np.arctan2(e[0], e[2]))+75); L = []
     k = (.30+1.0*np.clip(G@sun+.2, 0, 1)); rim = (1-np.clip(((c-G)/np.linalg.norm(c-G, axis=1)[:, None]*G).sum(1), 0, 1))**3; b = vis(G)
-    C = tint(ICE*.5+BLUE*.5, GT*k*b*.30) + tint(BLUE, rim*b*.30); L.append((G, C)); L.append((CO, tint(ICE, vis(CO)*.085)))
+    C = tint(ICE*.5+BLUE*.5, GT*k*b*.85) + tint(BLUE, rim*b*.8); L.append((G, C)); L.append((CO, tint(ICE, vis(CO)*.20)))
     for (nm, *_), p, a in zip(CITIES, CP, CITY_T):
         if t < a: continue
         u = np.linspace(0, 1, 1500)[:, None]**1.5; up = out(a, a+.7, t); fl = 1+5*hit(a, t, 3); L.append(((p*(1+.42*u*up)).astype("f4"), tint(GOLD, .035*fl*(1-u[:, 0])**1.5*vis(p[None])[0]))); L.append((p+scatter(900, .004), tint([1, .7, .4], np.full(900, .10*fl*vis(p[None])[0]))))
@@ -277,7 +278,7 @@ def s_globe(t):
         for j in range(3):
             w = ((t-a)*.45+j/3) % 1 if t-a > j*.7 else 0; rr = .16*w; L.append(((p*1.003+rr*(np.cos(th)*q+np.sin(th)*r)).astype("f4"), tint(GOLD, np.full(2400, .05*(1-w)*(w > 0)*vis(p[None])[0]))))
     for (P, u), a in zip(ARC, CITY_T[1:]):
-        g = out(a-.75, a+.1, t); L.append((P, tint(GOLD, (u < g)*(.03 + .15*np.exp(-((u-(t*.35) % 1.3)/.03)**2) + .10*np.exp(-((u-g)/.03)**2)*(t < a+.5))*np.where((P@e > .2), 1, .15))))
+        g = out(a-.75, a+.1, t); L.append((P, tint(GOLD, (u < g)*(.07 + .35*np.exp(-((u-(t*.35) % 1.3)/.03)**2) + .10*np.exp(-((u-g)/.03)**2)*(t < a+.5))*np.where((P@e > .2), 1, .15))))
     L.append(((STAR+c).astype("f4"), tint([.8, .9, 1.], STB*60))); return L, cam, max(np.linalg.norm(c)-1.0, .35), .004, 2.2, (e*0, .18)
 
 RG = [flat(text_pts(c, "rune", 130)) for c in RUNES]
@@ -350,7 +351,7 @@ def s_rise(t):
     body = []
     for j, (P, C, *solid) in enumerate(cicada(eye, op, fl, key=v3(.25, .95, .5), glow=.06+.94*g, eyeglow=ss(.0, .6, T)*(1+2*hit(RISE+.1, t, 1.6)), mem=.9*g)):
         X = P
-        if j >= 4:  # wings knit themselves from sparks as they open
+        if j >= 5:  # wings knit themselves from sparks as they open
             h = (np.sin(np.arange(len(P))*12.9898)*43758.5453) % 1; w = np.clip((T-1.5-h*1.4-np.abs(P[:, 0])*.55)/1.3, 0, 1); w = 1-(1-w)**3; f = (1-w)[:, None]
             X = P + (np.column_stack([np.sin(h*91), np.cos(h*57)-.4, np.sin(h*33)])*f*1.1).astype("f4"); C = C*(w[:, None]*.9+.1*(T > 1.2)) + tint(GOLD, .5*w*(1-w)*2)
         body.append(((X@M.T*S+o).astype("f4"), C*.045*(1+.9*hit(RISE+1.7, t, 1.1)), *solid))
@@ -359,7 +360,10 @@ def s_rise(t):
     # thirteen rings stand behind it like a halo, one per buried year
     for j in range(13):
         r = 3.4+.42*j; u = out(2.2+.11*j, 4.0+.11*j, T); a = RINGA[:16000]+(.05*T*(1 if j % 2 else -1)); dash = (np.sin(a*(3+(j*5) % 11)+j) > -.75+.22*(j % 5)); L.append(((o+np.column_stack([r*np.cos(a), r*np.sin(a), np.full(16000, 3.5)+RINGN[:16000, 0]*.01])).astype("f4"), tint(EMBER*.4+GOLD*.6, dash*u*(.05+.4*hit(RISE+2.4+.11*j, t, 2)))))
-    L += body[4:] + body[:4] + [dust(cam(t)[1], t, 9., GOLD, .05*g+.01, .3)]; d = np.linalg.norm(cam(t)[1]-o); return L, cam, d-2.6*(1-ss(1.2, 5, T)), .040*(1-ss(2, 7, T))+.02, 13, (o, .30*g+1.1*hit(RISE+1.7, t, 1.3))
+    L += body[5:] + body[:5] + [dust(cam(t)[1], t, 9., GOLD, .05*g+.01, .3)]; d = np.linalg.norm(cam(t)[1]-o); return L, cam, d-2.6*(1-ss(1.2, 5, T)), .040*(1-ss(2, 7, T))+.02, 13, (o, .30*g+1.1*hit(RISE+1.7, t, 1.3))
+
+# extra density for the face, which fills the frame in the finale (own rng: the scenes above stay identical)
+_f = build_cicada(420000, .86, np.random.default_rng(13)); CIC.update({k: np.concatenate([CIC[k], _f[k]*(.6 if k == "tex" else 1)]).astype("f4") for k in ("P", "N", "tex")})
 
 # ---------- overlay type ----------
 def label(img, s, x, y, size, col, a, font="serif", track=.3, blur=0.):
@@ -376,7 +380,7 @@ def overlay(img, t, cam):
         for (nm, *_), p, a in zip(CITIES, CP, CITY_T):
             x, y, z = project(cam, p); e = cam[1]/np.linalg.norm(cam[1])
             if p@e > .42 and 60 < x < W-60: label(img, nm, x, y+44, 27, (1, .86, .66), .8*fade(t, a+.15, 61.5)*ss(.42, .55, p@e), "serif", .28)
-    if TITLE < t < CUT+.1:
+    if TITLE < t < CUT:
         g = ss(TITLE, TITLE+1.6, t); label(img, "CICADA 3301", W/2, H*.885, 80, (1, .82, .55), .95*g, "title", .30+.10*out(TITLE, CUT, t), 16*(1-out(TITLE, TITLE+2, t)))
     if CODA < t: label(img, "ᚹᚪᚳᛖ", W/2, H*.5, 58, GOLD, .55*fade(t, CODA, END-.6, 1.6, 1.6), "rune", .5, 5*(1-ss(CODA, CODA+1.8, t)))
 
