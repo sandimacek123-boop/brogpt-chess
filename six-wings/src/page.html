@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Six wings</title>
+<meta name="claude:search" content="A short real-time 3D film, about 18 seconds, one continuous shot. A lone figure on an empty grey plain grows six wings of fire, ice, water, sand, stone and leaves, crashes down and turns the plain into six living lands. Press play, pause, or drag the timeline to stop at any moment.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0b0c12;overflow:hidden;color-scheme:dark}
+body{display:grid;place-items:center;font:16px/1.4 system-ui,sans-serif}
+canvas{display:block;cursor:pointer}
+#ui{position:fixed;inset:auto 0 0;display:flex;gap:14px;align-items:center;padding:28px 22px 18px;background:linear-gradient(transparent,#0009);opacity:0;pointer-events:none;transition:opacity .3s}
+.ready #ui{opacity:1;pointer-events:auto}.ready.playing:not(.move) #ui:not(:focus-within){opacity:0}
+button{flex:none;width:46px;height:46px;border:0;border-radius:50%;background:#fff2;color:#fff;cursor:pointer;display:grid;place-items:center}button:hover{background:#fff4}
+button svg{width:22px;height:22px;fill:currentColor}:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#play .b{display:none}.playing #play .a{display:none}.playing #play .b{display:block}
+input{flex:1;min-width:0;height:44px;margin:0;accent-color:#ffb347;background:none;cursor:pointer}
+#load{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;transition:opacity .5s;color:#fffc}.ready #load{opacity:0}
+#load i{display:block;width:180px;height:3px;border-radius:2px;background:linear-gradient(90deg,#ffb347 calc(var(--p,0)*100%),#fff3 0)}
+</style>
+</head>
+<body>
+<canvas id="film" aria-label="The film. Click to play or pause."></canvas>
+<div id="load" role="status" aria-label="Preparing the film"><i></i></div>
+<div id="ui"><button id="play" aria-label="Play"><svg class="a" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg><svg class="b" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+<input id="bar" type="range" min="0" step="any" value="0" aria-label="Time in the film">
+<button id="full" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 4h6v2H6v4H4zM14 4h6v6h-2V6h-4zM4 14h2v4h4v2H4zM18 14h2v6h-6v-2h4z"/></svg></button></div>
+<script type="module">/*FILM*/</script>
+</body>
+</html>
