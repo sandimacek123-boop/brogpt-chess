@@ -1,0 +1,10 @@
+# media and generated files stay local: this repository is public
+ref
+assets
+models
+out
+sheets
+tracks/E_stab.npy
+compare.csv
+*.mp4
+__pycache__
