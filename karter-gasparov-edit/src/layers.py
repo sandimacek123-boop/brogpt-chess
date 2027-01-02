@@ -1,5 +1,5 @@
 """Cut every plate into layers at 4x (2304 px = 576 plate units). -> assets/<scene>_{body,head,bg}.png"""
-import sys,json,cv2,numpy as np
+import sys,cv2,numpy as np
 from shapes import SH
 Q=4; N=576*Q
 def mask(polys,n=N,soft=1.5):
@@ -7,10 +7,8 @@ def mask(polys,n=N,soft=1.5):
     for p in polys: cv2.fillPoly(m,[np.round(np.array(p,float)*Q*16).astype(np.int32)],255,cv2.LINE_AA,4)
     return cv2.GaussianBlur(m,(0,0),soft).astype(np.float32)/255
 def smooth(m,r=5): return np.clip((cv2.GaussianBlur(m,(0,0),r)-.5)*3+.5,0,1)
-def cat():
-    c=cv2.imread('assets/cat_x4.png').astype(np.float32); c=np.maximum(c,0); y=c.mean(2,keepdims=True); c=np.maximum(0,y+(c-y)*1.45)               # a touch more colour: it is the only colour in a black-and-white edit
-    return np.clip(255*(c/255)**.82*1.2,0,255)
-def head_picture(alpha,rot,fity=None,shade=.5):
+def cat(): return np.clip(cv2.imread('assets/cat_x4.png').astype(np.float32),0,255) # the picture as it is
+def head_picture(alpha,rot,fity=None,shade=.8):
     """the WHOLE picture, stretched to the (tilted) box of the head, then cut by the head's outline"""
     h,w=alpha.shape; ys,xs=np.nonzero(alpha>.5); k=ys<(fity*Q if fity else h); r=np.radians(rot); R=np.array([[np.cos(r),np.sin(r)],[-np.sin(r),np.cos(r)]]) # image -> head frame
     p=(R@np.stack([xs[k],ys[k]])); lo,hi=p.min(1),p.max(1)
@@ -23,11 +21,9 @@ def fill(im,hole,q=8):
     """inpaint a big hole at low resolution, keep the plate elsewhere"""
     s=cv2.resize(im,None,fx=1/q,fy=1/q,interpolation=cv2.INTER_AREA); m=(cv2.resize(hole,s.shape[1::-1],interpolation=cv2.INTER_AREA)>.02).astype(np.uint8); s=cv2.inpaint(s,m,4,cv2.INPAINT_TELEA)
     a=cv2.GaussianBlur(hole,(0,0),6)[...,None]; return (im*(1-a)+cv2.resize(s,im.shape[1::-1],interpolation=cv2.INTER_CUBIC)*a).clip(0,255).astype(np.uint8)
-def eyes(n,A,o=(0,0)):
-    """where the cat's eyes land, plate units"""
-    inv=cv2.invertAffineTransform(A); json.dump([((inv@[x*4,y*4,1])/Q+o).round(1).tolist() for x,y in((118,264),(259,267))],open(f'assets/{n}_eyes.json','w'))
 def wall(n,im,bg):
     """retype everything written on the two walls: chess coordinates / printed rows -> the name"""
+    if n=='S7': return cv2.cvtColor(bg,cv2.COLOR_BGR2GRAY)                # only chess pieces there, nothing to retype
     from PIL import Image,ImageDraw,ImageFont
     f=lambda p,z:ImageFont.truetype('/usr/share/fonts/'+p,z); g=np.random.default_rng(3); t=Image.new('L',(N,N),0); d=ImageDraw.Draw(t); w='KARTERGASPAROV'
     if n=='S6': # new tiles everywhere (150 units wider than the plate on every side), the painted graffiti is kept on top of them
@@ -54,12 +50,11 @@ def scene(n):
     if n!='S5': y=b.mean(2,keepdims=True); b=np.clip((y-6)*1.12,0,255)*np.ones(3)                                              # neutral grey, a bit more contrast in the suits
     if 'dark' in d: k=mask(d['dark'],soft=14)[...,None]; b=b*(1-k)+14*k                                                         # slits in the matte: close them in shadow
     cv2.imwrite(f'assets/{n}_body.png',np.dstack([b,ba*255]).clip(0,255).astype(np.uint8)); cv2.imwrite(f'assets/{n}_head.png',H)
-    if n in('S2','S6'): cv2.imwrite(f'assets/{n}_bg.png',wall(n,im,fill(im,cv2.dilate((full>.1).astype(np.float32),np.ones((49,49))))))
-    eyes(n,A)
+    if n in('S2','S6','S7'): cv2.imwrite(f'assets/{n}_bg.png',wall(n,im,fill(im,cv2.dilate((full>.1).astype(np.float32),np.ones((49,49))))))
 def photo(n):
     """the newspaper picture: 4 px/unit, origin (96,236)"""
     im=cv2.imread('assets/S3_x4.png'); h,w=im.shape[:2]; o=np.array([96,236]); sh=lambda p:mask([np.array(p)-o],max(h,w))[:h,:w]; ha=sh(SH[n]['head'])
     im=fill(im,np.maximum(sh([(99,246),(200,246),(200,282),(99,282)]),cv2.dilate(ha,np.ones((15,15)))),4); cv2.imwrite('assets/S3_photo.png',im)
-    H,A=head_picture(ha,0); cv2.imwrite('assets/S3_head.png',H); eyes(n,A,o)
+    H,A=head_picture(ha,0); cv2.imwrite('assets/S3_head.png',H)
 if __name__=='__main__':
     for n in sys.argv[1:]: (scene if n!='S3' else photo)(n)
