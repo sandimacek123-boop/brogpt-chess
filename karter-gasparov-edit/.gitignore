@@ -1,0 +1,13 @@
+# media and generated files stay local: this repository is public
+ref
+assets
+models
+sheets
+full
+patch
+*.png
+*.jpg
+*.wav
+*.mp4
+*.log
+__pycache__
